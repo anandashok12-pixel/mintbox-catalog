@@ -6,10 +6,6 @@
   },
   "crons": [
     {
-      "path": "/api/cron/whatsapp-health",
-      "schedule": "*/5 * * * *"
-    },
-    {
       "path": "/api/cron/gmail-sync",
       "schedule": "*/5 * * * *"
     },
