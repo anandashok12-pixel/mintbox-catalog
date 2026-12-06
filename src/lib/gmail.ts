@@ -300,6 +300,7 @@ export function buildRawEmail(opts: {
   fromName?: string
   to: string[]
   cc?: string[]
+  replyTo?: string
   subject: string
   text: string
   html: string
@@ -312,6 +313,7 @@ export function buildRawEmail(opts: {
     `From: ${fromHeader}`,
     `To: ${opts.to.join(', ')}`,
     ...(opts.cc?.length ? [`Cc: ${opts.cc.join(', ')}`] : []),
+    ...(opts.replyTo ? [`Reply-To: ${opts.replyTo.replace(/[\r\n]/g, '')}`] : []),
     `Subject: ${encodeHeader(opts.subject)}`,
     ...(opts.inReplyTo ? [`In-Reply-To: ${opts.inReplyTo}`] : []),
     ...(opts.references ? [`References: ${opts.references}`] : []),
