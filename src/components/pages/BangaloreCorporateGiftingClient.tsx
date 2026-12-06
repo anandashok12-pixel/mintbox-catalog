@@ -84,6 +84,8 @@ const INDUSTRIES = [
   { label: 'Tech Companies', href: '/industry-solutions/tech-companies', emoji: '🏢' },
   { label: 'Personalised Gifts', href: '/customization/personalized-corporate-gifts', emoji: '✏️' },
   { label: 'Eco-Friendly', href: '/collections/eco-friendly-gifts', emoji: '🌿' },
+  { label: 'Famous Bangalore Gifts', href: '/bangalore-corporate-gifting/famous-bangalore-gifts', emoji: '🏙️' },
+  { label: 'Where to Buy in Bangalore', href: '/bangalore-corporate-gifting/where-to-buy', emoji: '📍' },
 ]
 
 const FAQS = [

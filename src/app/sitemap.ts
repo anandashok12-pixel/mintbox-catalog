@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { isPublished } from '@/lib/publishGate'
 
 const SITE_URL = 'https://themintbox.in'
+const GUIDES_ADDED_DEC_2026 = '2026-12-06'
 
 // Real last-change dates for static pages (from git). Dynamic, database-driven pages use the current time.
 const PAGE_LASTMOD: Record<string, string> = {
@@ -397,6 +398,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     }] : []),
+
+    // Guides brought over from feat/crm-whatsapp-mirror (December 2026)
+    ...[
+      '/guides/corporate-gift-items-list',
+      '/guides/corporate-memento-ideas',
+      '/guides/electronic-corporate-gifts',
+      '/guides/employee-appreciation-gifts',
+      '/guides/employee-joining-kit',
+      '/guides/farewell-gifts-for-colleagues',
+      '/guides/gst-on-corporate-gifts',
+      '/guides/luxury-corporate-gifts',
+      '/guides/office-gift-ideas',
+      '/guides/office-inauguration-gifts',
+      '/guides/womens-day-gifts-for-employees',
+      '/bangalore-corporate-gifting/famous-bangalore-gifts',
+      '/bangalore-corporate-gifting/where-to-buy',
+    ].map((path) => ({
+      url: `${SITE_URL}${path}`,
+      lastModified: new Date(GUIDES_ADDED_DEC_2026),
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
 
     // Legal
     {
