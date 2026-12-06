@@ -4,15 +4,48 @@
     {
       "name": "next",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000,
       "autoPort": true
     },
     {
+      "name": "next-prod",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "start",
+        "-p",
+        "3005"
+      ],
+      "port": 3005
+    },
+    {
       "name": "crm-app",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--prefix", "crm-app"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "crm-app"
+      ],
       "port": 3001
+    },
+    {
+      "name": "crm-app-prod",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--prefix",
+        "crm-app",
+        "next",
+        "start",
+        "crm-app",
+        "-p",
+        "3002"
+      ],
+      "port": 3002
     }
   ]
 }

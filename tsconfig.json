@@ -31,5 +31,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "whatsapp-worker", "crm-app"]
+  "exclude": ["node_modules", "whatsapp-worker", "crm-app", "_wt-diwali", "_backups", "_to_delete", "tmp", "output", "calorie-tracker"]
 }

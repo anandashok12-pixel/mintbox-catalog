@@ -53,3 +53,8 @@ dist
 scripts/supplier-data/raw/
 scripts/supplier-data/screenshots/
 
+
+# Local working folders (personal tools, generated assets, scratch)
+/calorie-tracker/
+/output/
+/tmp/
