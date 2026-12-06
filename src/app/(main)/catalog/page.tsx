@@ -1,21 +1,23 @@
+import type { Metadata } from 'next'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import CatalogClient from '@/components/catalog/CatalogClient'
 import { CATALOG_TAG } from '@/lib/catalogCache'
+import { loadOrFallback } from '@/lib/storefrontData'
 import { slimProducts } from '@/lib/slimProducts'
 
-export const metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Corporate Gifting Catalogue: Browse All Products | MintBox',
-  description:
-    'Browse the MintBox corporate gifting catalogue: sweets, gourmet hampers, drinkware, tech, apparel and eco-friendly gifts. Build a pack and request a quote.',
-  alternates: { canonical: 'https://themintbox.in/catalog' },
-}
+  description: 'Browse the MintBox corporate gifting catalogue: sweets, gourmet hampers, drinkware, tech, apparel and eco-friendly gifts. Build a pack and request a quote.',
+  path: '/catalog',
+})
 
-// Render on every request: avoids build-time DB access (which fails on
-// preview deploys where PAYLOAD_SECRET / DATABASE_URL may not be set).
-// The data itself is cached below, so a request is render-only.
-export const dynamic = 'force-dynamic'
+// Static with ISR. The 300s data cache below sets the effective window, and
+// CMS hooks revalidate CATALOG_TAG on demand. A build without database
+// access (preview deploys) renders an empty catalogue: see loadOrFallback.
+export const revalidate = 3600
 
 // The full-catalogue query (630+ products at depth 1) took 4-7s per request.
 // Cache it: Products / Categories / Media hooks invalidate CATALOG_TAG on
@@ -46,21 +48,12 @@ const getCatalog = unstable_cache(
 )
 
 export default async function CatalogPage() {
-  let categoriesDocs: any[] = []
-  let productsDocs: any[] = []
-
-  try {
-    const catalog = await getCatalog()
-    categoriesDocs = catalog.categories
-    productsDocs = catalog.products
-  } catch (err) {
-    console.error('[catalog] Payload query failed; rendering empty catalog:', err)
-  }
+  const catalog = await loadOrFallback('catalog', getCatalog, { categories: [] as any[], products: [] as any[] })
 
   return (
     <CatalogClient
-      categories={categoriesDocs as any}
-      products={productsDocs as any}
+      categories={catalog.categories as any}
+      products={catalog.products as any}
     />
   )
 }

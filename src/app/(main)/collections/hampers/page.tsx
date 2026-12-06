@@ -1,45 +1,22 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import HampersCollectionClient from '@/components/pages/HampersCollectionClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Corporate Gift Hampers for Every Occasion | MintBox',
-  description:
-    'Curated corporate gift hampers for Diwali, onboarding and client appreciation. Custom branding, premium packaging, Pan-India delivery. Bulk from 10 units.',
-  alternates: { canonical: 'https://themintbox.in/collections/hampers' },
-  openGraph: {
-    title: 'Corporate Gift Hampers for Every Occasion | MintBox',
-    description:
-      'Curated corporate gift hampers for Diwali, onboarding and client appreciation. Custom branding, premium packaging, Pan-India delivery. Bulk from 10 units.',
-  },
-}
+  description: 'Curated corporate gift hampers for Diwali, onboarding and client appreciation. Custom branding, premium packaging, Pan-India delivery. Bulk from 10 units.',
+  path: '/collections/hampers',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function HampersPage() {
-  let products: any[] = []
-  let categories: any[] = []
+  const data = await loadStorefront({ limit: 500 }, 'hampers')
+  let products = data.products
+  const { categories } = data
 
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: { inStock: { equals: true } },
-        sort: 'order',
-        limit: 500,
-        depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[hampers] Payload query failed:', err)
-  }
 
   // Filter to hamper-relevant categories. No category slug/name contains
   // "hamper", so the previous substring match never hit and the page fell

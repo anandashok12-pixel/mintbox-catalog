@@ -1,49 +1,23 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import BudgetUnder500Client from '@/components/pages/BudgetUnder500Client'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Corporate Gifts Under ₹500: Best Budget Picks 2026 | MintBox',
-  description:
-    'Quality corporate gifts under ₹500 with logo printing. Budget picks from ₹75/unit: notebooks, bottles, eco kits. Bulk pricing from 10 units. Pan-India delivery.',
-  alternates: { canonical: 'https://themintbox.in/guides/corporate-gifts-under-500' },
-  openGraph: {
-    title: 'Corporate Gifts Under ₹500 - MintBox',
-    description: 'Best budget corporate gifts under ₹500 with bulk pricing and logo printing.',
-  },
-}
+  description: 'Quality corporate gifts under ₹500 with logo printing. Budget picks from ₹75/unit: notebooks, bottles, eco kits. Bulk pricing from 10 units. Pan-India delivery.',
+  path: '/guides/corporate-gifts-under-500',
+  type: 'article',
+  ogTitle: 'Corporate Gifts Under ₹500 - MintBox',
+  ogDescription: 'Best budget corporate gifts under ₹500 with bulk pricing and logo printing.',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function BudgetUnder500Page() {
-  let products: any[] = []
-  let categories: any[] = []
+  const { products, categories } = await loadStorefront({ limit: 200, sort: 'price', maxPrice: 500 }, 'corporate-gifts-under-500')
 
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: {
-          and: [
-            { inStock: { equals: true } },
-            { price: { less_than_equal: 500 } },
-          ],
-        },
-        sort: 'price',
-        limit: 200,
-        depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[corporate-gifts-under-500] Payload query failed:', err)
-  }
 
   return <BudgetUnder500Client products={products} categories={categories} />
 }

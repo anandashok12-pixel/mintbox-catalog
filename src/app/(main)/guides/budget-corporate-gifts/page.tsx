@@ -1,45 +1,21 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import BudgetCorporateGiftsClient from '@/components/pages/BudgetCorporateGiftsClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Budget Corporate Gifts: Smart Gifting | MintBox',
-  description:
-    'How to buy quality corporate gifts on a budget. Compare price tiers from ₹100 to ₹2,000, see what each level gets you and get bulk pricing. Free quote.',
-  alternates: { canonical: 'https://themintbox.in/guides/budget-corporate-gifts' },
-  openGraph: {
-    title: 'Budget Corporate Gifts: Smart Gifting | MintBox',
-    description:
-      'How to buy quality corporate gifts on a budget. Compare price tiers from ₹100 to ₹2,000, see what each level gets you and get bulk pricing. Free quote.',
-  },
-}
+  description: 'How to buy quality corporate gifts on a budget. Compare price tiers from ₹100 to ₹2,000, see what each level gets you and get bulk pricing. Free quote.',
+  path: '/guides/budget-corporate-gifts',
+  type: 'article',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function BudgetCorporateGiftsPage() {
-  let products: any[] = []
-  let categories: any[] = []
+  const { products, categories } = await loadStorefront({ limit: 500, sort: 'price' }, 'budget-corporate-gifts')
 
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: { inStock: { equals: true } },
-        sort: 'price',
-        limit: 500,
-        depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[budget-corporate-gifts] Payload query failed:', err)
-  }
 
   return <BudgetCorporateGiftsClient products={products} categories={categories} />
 }

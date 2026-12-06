@@ -1,44 +1,22 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import BangaloreCorporateGiftingClient from '@/components/pages/BangaloreCorporateGiftingClient'
 import '../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Corporate Gifting in Bangalore: Bulk & Same-Day | MintBox',
-  description:
-    'Corporate gifting in Bangalore: same-day delivery across Koramangala, Whitefield, HSR Layout & Electronic City. Bulk from 10 units, with logo customisation.',
-  alternates: { canonical: 'https://themintbox.in/bangalore-corporate-gifting' },
-  openGraph: {
-    title: 'Corporate Gifting in Bangalore - MintBox',
-    description: 'Same-day corporate gift delivery in Bangalore. Bulk orders from 10 units, logo customisation, GST-compliant invoicing.',
-  },
-}
+  description: 'Corporate gifting in Bangalore: same-day delivery across Koramangala, Whitefield, HSR Layout & Electronic City. Bulk from 10 units, with logo customisation.',
+  path: '/bangalore-corporate-gifting',
+  ogTitle: 'Corporate Gifting in Bangalore - MintBox',
+  ogDescription: 'Same-day corporate gift delivery in Bangalore. Bulk orders from 10 units, logo customisation, GST-compliant invoicing.',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function BangaloreCorporateGiftingPage() {
-  let products: any[] = []
-  let categories: any[] = []
+  const { products, categories } = await loadStorefront({ limit: 500 }, 'bangalore-corporate-gifting')
 
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: { inStock: { equals: true } },
-        sort: 'order',
-        limit: 500,
-        depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[bangalore-corporate-gifting] Payload query failed:', err)
-  }
 
   return <BangaloreCorporateGiftingClient products={products} categories={categories} />
 }

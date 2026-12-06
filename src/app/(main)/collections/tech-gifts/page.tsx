@@ -1,44 +1,24 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import TechGiftsCollectionClient from '@/components/pages/TechGiftsCollectionClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Corporate Tech Gifts: Gadgets for Teams | MintBox',
-  description:
-    'Branded corporate tech gifts: wireless chargers, cable kits, laptop accessories and USB drives. Logo engraving from 10 units. Premium gifting for IT teams.',
-  alternates: { canonical: 'https://themintbox.in/collections/tech-gifts' },
-  openGraph: {
-    title: 'Corporate Tech Gifts: Gadgets & Accessories for Teams - MintBox',
-    description: 'Branded corporate tech gifts - wireless chargers, cable kits, laptop accessories, USB drives, and more.',
-  },
-}
+  description: 'Branded corporate tech gifts: wireless chargers, cable kits, laptop accessories and USB drives. Logo engraving from 10 units. Premium gifting for IT teams.',
+  path: '/collections/tech-gifts',
+  ogTitle: 'Corporate Tech Gifts: Gadgets & Accessories for Teams - MintBox',
+  ogDescription: 'Branded corporate tech gifts - wireless chargers, cable kits, laptop accessories, USB drives, and more.',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function TechGiftsPage() {
-  let products: any[] = []
-  let categories: any[] = []
+  const data = await loadStorefront({ limit: 500 }, 'tech-gifts')
+  let products = data.products
+  const { categories } = data
 
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: { inStock: { equals: true } },
-        sort: 'order',
-        limit: 500,
-        depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[tech-gifts] Payload query failed:', err)
-  }
 
   // Filter to tech-relevant categories only. No category slug/name contains
   // "tech", so the previous substring match never hit and the page fell back

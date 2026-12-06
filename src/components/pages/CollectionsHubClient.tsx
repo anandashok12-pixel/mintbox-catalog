@@ -396,6 +396,8 @@ export default function CollectionsHubClient({ products, categories }: { product
             {[
               { label: 'Personalisation', title: 'Personalised Corporate Gifts', href: '/customization/personalized-corporate-gifts' },
               { label: 'Drinkware', title: 'Corporate Mugs & Drinkware', href: '/collections/drinkware' },
+              { label: 'Drinkware', title: 'Personalised Coffee Mugs', href: '/collections/drinkware/personalized-coffee-mugs' },
+              { label: 'Drinkware', title: 'Customised Water Bottles', href: '/collections/drinkware/customized-water-bottles' },
               { label: 'Hampers', title: 'Corporate Gift Hampers', href: '/collections/hampers' },
               { label: 'Budget', title: 'Corporate Gifts Under ₹1,000', href: '/guides/corporate-gifts-under-1000' },
               { label: 'Onboarding', title: 'Employee Welcome & Joining Kits', href: '/collections/employee-welcome-kit' },

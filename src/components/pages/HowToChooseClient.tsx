@@ -431,6 +431,7 @@ export default function HowToChooseClient({ products, categories }: { products: 
           <div className="cp-related-grid">
             {[
               { label: 'Collections', title: 'All Collections', href: '/collections/corporate-gifts' },
+              { label: 'Planning', title: 'Corporate Gifts by Occasion', href: '/guides/corporate-gifts-by-occasion' },
               { label: 'Gifting Guide', title: 'Budget Corporate Gifts', href: '/guides/budget-corporate-gifts' },
               { label: 'Personalisation', title: 'Personalised Gifts', href: '/customization/personalized-corporate-gifts' },
               { label: 'Budget Guide', title: 'Under ₹500 Gifts', href: '/guides/corporate-gifts-under-500' },

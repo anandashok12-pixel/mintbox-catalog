@@ -62,6 +62,7 @@ const TIMELINE = [
 const RELATED = [
   { label: 'Seasonal Guide', title: 'Diwali Corporate Gifts: Ideas for Every Budget', href: '/guides/diwali-corporate-gifts' },
   { label: 'Employees', title: 'Diwali Gifts for Employees', href: '/guides/diwali-gifts-for-employees' },
+  { label: 'Diwali Guide', title: 'Diwali Hampers for Employees vs Clients', href: '/guides/diwali-hampers-for-employees-vs-clients' },
   { label: 'Collection', title: 'Corporate Gift Hampers', href: '/collections/hampers' },
   { label: 'Budget', title: 'Corporate Gifts Under ₹1,000', href: '/guides/corporate-gifts-under-1000' },
   { label: 'Bengaluru', title: 'Bulk Corporate Gifting in Bangalore', href: '/bangalore-corporate-gifting/bulk-gifting' },

@@ -3,6 +3,7 @@ import '../globals.css'
 import './landing.css'
 import { libreBaskerville } from './fonts'
 import { AttributionTracker } from '@/components/AttributionTracker'
+import { DEFAULT_OG_IMAGE } from '@/lib/seo/buildMetadata'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://themintbox.in'),
@@ -12,12 +13,17 @@ export const metadata: Metadata = {
   // './' resolves to each page's own URL, so every route gets a self-referencing canonical
   // unless it sets its own. The social image comes from opengraph-image.jpg in this folder.
   alternates: { canonical: './' },
+  // Fallback only: content pages build complete tags with buildMetadata()
+  // (src/lib/seo/buildMetadata.ts), since a page-level openGraph object
+  // replaces this one wholesale.
   openGraph: {
     title: 'MintBox | Premium Corporate Gifting in India',
-    description: 'Curated corporate gifting catalog with premium products.',
+    description:
+      'Curated corporate gifting packs for every occasion. Discover premium gifts, build your pack, and request custom pricing.',
     siteName: 'MintBox',
     type: 'website',
     locale: 'en_IN',
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: { card: 'summary_large_image' },
 }

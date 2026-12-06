@@ -1,45 +1,22 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import DiwaliCorporateClient from '@/components/pages/DiwaliCorporateClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Diwali Corporate Gifts 2026: Ideas by Budget | MintBox',
-  description:
-    'Best Diwali corporate gifts for 2026: hampers, drinkware, sweet kits and eco sets. Budget ₹500 to ₹3,000 per head. Order by 25 October. Pan-India delivery.',
-  alternates: { canonical: 'https://themintbox.in/guides/diwali-corporate-gifts' },
-  openGraph: {
-    title: 'Diwali Corporate Gifts 2026: Best Ideas for Every Budget | MintBox',
-    description:
-      'Best Diwali corporate gifts for 2026: hampers, drinkware, sweet kits and eco sets. Budget ₹500 to ₹3,000 per head. Order by 25 October. Pan-India delivery.',
-  },
-}
+  description: 'Diwali corporate gifts for 2026: hampers, drinkware, sweets and eco sets. Five budget tiers from under ₹500 to ₹3,500+ per head. Order by 25 Oct.',
+  path: '/guides/diwali-corporate-gifts',
+  type: 'article',
+  ogTitle: 'Diwali Corporate Gifts 2026: Best Ideas for Every Budget | MintBox',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function DiwaliCorporatePage() {
-  let products: any[] = []
-  let categories: any[] = []
+  const { products, categories } = await loadStorefront({ limit: 500 }, 'diwali-corporate-gifts')
 
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: { inStock: { equals: true } },
-        sort: 'order',
-        limit: 500,
-        depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[diwali-corporate-gifts] Payload query failed:', err)
-  }
 
   return <DiwaliCorporateClient products={products} categories={categories} />
 }

@@ -1,44 +1,23 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import CorporateGiftingHandbookClient from '@/components/pages/CorporateGiftingHandbookClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Corporate Gifting Handbook: India Guide for 2026 | MintBox',
-  description:
-    'The complete corporate gifting guide for Indian businesses - budgeting, choosing gifts, bulk ordering, customisation, and occasion planning. Updated for 2026.',
-  alternates: { canonical: 'https://themintbox.in/guides/corporate-gifting-handbook' },
-  openGraph: {
-    title: 'The Corporate Gifting Handbook (2026) - MintBox',
-    description: 'Complete guide to corporate gifting for Indian businesses - budgeting, customisation, bulk orders, and occasion planning.',
-  },
-}
+  description: 'The complete corporate gifting guide for Indian businesses - budgeting, choosing gifts, bulk ordering, customisation, and occasion planning. Updated for 2026.',
+  path: '/guides/corporate-gifting-handbook',
+  type: 'article',
+  ogTitle: 'The Corporate Gifting Handbook (2026) - MintBox',
+  ogDescription: 'Complete guide to corporate gifting for Indian businesses - budgeting, customisation, bulk orders, and occasion planning.',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function CorporateGiftingHandbookPage() {
-  let products: any[] = []
-  let categories: any[] = []
+  const { products, categories } = await loadStorefront({ limit: 200 }, 'corporate-gifting-handbook')
 
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: { inStock: { equals: true } },
-        sort: 'order',
-        limit: 200,
-        depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[corporate-gifting-handbook] Payload query failed:', err)
-  }
 
   return <CorporateGiftingHandbookClient products={products} categories={categories} />
 }

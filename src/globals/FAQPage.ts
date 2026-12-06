@@ -1,8 +1,11 @@
 import type { GlobalConfig } from 'payload'
 import { anyone, authenticated } from '../access/authenticated'
+import { pageGlobalChanged } from '../lib/catalogCache'
 
 export const FAQPage: GlobalConfig = {
   slug: 'faq-page',
+  // The page is ISR: refresh it as soon as this content is saved.
+  hooks: { afterChange: [({ doc }) => { pageGlobalChanged('/faq'); return doc }] },
   label: 'FAQ Page',
   access: {
     read: anyone,
@@ -18,7 +21,7 @@ export const FAQPage: GlobalConfig = {
           name: 'metaDescription',
           type: 'textarea',
           defaultValue:
-            'Get answers to common corporate gifting questions - minimum order quantity, branding quality, timelines, delivery coverage, pricing, and customisation with MintBox.',
+            'Answers to common corporate gifting questions: minimum order, branding, timelines, delivery coverage, pricing and customisation at MintBox.',
         },
       ],
     },

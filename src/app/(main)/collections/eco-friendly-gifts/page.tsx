@@ -1,45 +1,22 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import EcoFriendlyClient from '@/components/pages/EcoFriendlyClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Eco-Friendly Corporate Gifts: Sustainable Gifting | MintBox',
-  description:
-    'Sustainable corporate gifts - seed paper notebooks, bamboo pens, jute bags, and recycled kits. ESG-aligned gifting from ₹150/unit. Bangalore & Pan-India.',
-  alternates: { canonical: 'https://themintbox.in/collections/eco-friendly-gifts' },
-  openGraph: {
-    title: 'Eco-Friendly Corporate Gifts: Sustainable Gifting | MintBox',
-    description:
-      'Sustainable corporate gifts - seed paper notebooks, bamboo pens, jute bags, and recycled kits. ESG-aligned gifting from ₹150/unit. Bangalore & Pan-India.',
-  },
-}
+  description: 'Sustainable corporate gifts - seed paper notebooks, bamboo pens, jute bags, and recycled kits. ESG-aligned gifting from ₹150/unit. Bangalore & Pan-India.',
+  path: '/collections/eco-friendly-gifts',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function EcoFriendlyPage() {
-  let products: any[] = []
-  let categories: any[] = []
+  const data = await loadStorefront({ limit: 500 }, 'eco-friendly-gifts')
+  let products = data.products
+  const { categories } = data
 
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: { inStock: { equals: true } },
-        sort: 'order',
-        limit: 500,
-        depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[eco-friendly-gifts] Payload query failed:', err)
-  }
 
   // No "eco" category exists, so the previous substring match never hit and
   // the page fell back to rendering the entire catalog. Eco products are

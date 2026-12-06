@@ -33,52 +33,66 @@ interface Product {
   category: Category | string
 }
 
+// Same five budget tiers as the /diwali-corporate-gifts hub.
 const BUDGET_BANDS = [
+  { label: 'Under ₹500', title: 'For Very Large Teams', desc: 'Diya & candle sets, mithai or chocolate boxes and potted plants.', featured: false },
+  { label: '₹500–₹1,000', title: 'The Company-Wide Sweet Spot', desc: 'Dry-fruit combos, branded desk essentials and bottle-and-mug hampers.', featured: true },
+  { label: '₹1,000–₹2,000', title: 'For Managers', desc: 'Premium dry fruit hampers, wellness sets and copper or bamboo drinkware.', featured: false },
+  { label: '₹2,000–₹3,500', title: 'For Senior Staff', desc: 'Personalised desk kits, tech accessories and premium self-care sets.', featured: false },
+  { label: '₹3,500 and above', title: 'For Leadership & Key Clients', desc: 'Luxury hampers in wooden crates, full branded desk kits and statement gift boxes.', featured: false },
+].map(b => ({ ...b, href: '/diwali-corporate-gifts#hampers' }))
+
+const IDEA_BANDS = [
   {
-    label: 'Under ₹1,500',
-    title: 'For Large Teams',
-    desc: 'Diya & candle sets, branded desk essentials, mithai boxes, potted plants, and greeting card + e-voucher combos.',
-    href: '/guides/corporate-gifts-under-1000',
-    featured: false,
+    label: 'Under ₹500',
+    title: 'Festive Ideas for Very Large Teams',
+    sub: 'Deliberate curation beats spend at this band - a thoughtfully chosen small set always outperforms a single generic item.',
+    ideas: [
+      { icon: '🪔', bg: 'cp-img-gold', title: 'Artisan Diya & Candle Set', desc: 'Festive, universally appropriate, easy to brand at scale.' },
+      { icon: '🍫', bg: 'cp-img-green', title: 'Mithai or Chocolate Box', desc: 'Feels premium when packaged well; appreciated across every team.' },
+      { icon: '🌱', bg: 'cp-img-mid', title: 'Potted Plant or Succulent', desc: 'Eco-conscious, and it stays on the desk long after Diwali.' },
+    ],
   },
   {
-    label: '₹1,500–₹3,000',
+    label: '₹500–₹1,000',
     title: 'The Company-Wide Sweet Spot',
-    desc: 'Premium dry fruit hampers, personalised desk kits, wellness sets, eco totes with snacks, and branded steel bottles.',
-    href: '/collections/hampers',
-    featured: true,
+    sub: 'Enough budget for a multi-item hamper that feels curated rather than assembled.',
+    ideas: [
+      { icon: '🖊️', bg: 'cp-img-warm', title: 'Branded Desk Essentials', desc: 'A quality pen with a printed notepad - utility meets personalisation.' },
+      { icon: '🍶', bg: 'cp-img-warm', title: 'Branded Steel Bottle or Coffee Set', desc: 'Practical and long-lasting, carries your identity daily.' },
+      { icon: '💌', bg: 'cp-img-gold', title: 'Personalised Card + E-Voucher', desc: 'Maximum employee choice while keeping a tangible element.' },
+    ],
   },
   {
-    label: '₹3,000 and above',
-    title: 'For Leadership & Key Clients',
-    desc: 'Luxury dry fruit hampers in wooden crates, full branded desk kits, wireless earbuds, self-care sets, experiential vouchers.',
-    href: '/collections/hampers',
-    featured: false,
+    label: '₹1,000–₹2,000',
+    title: 'Multi-Item Hampers for Managers',
+    sub: 'Richer hampers with a hero item, for managers and top performers.',
+    ideas: [
+      { icon: '🥜', bg: 'cp-img-warm', title: 'Premium Dry Fruit Hamper', desc: 'The most popular pick in this band - universal and easy to bulk order.' },
+      { icon: '🧘', bg: 'cp-img-mid', title: 'Wellness Kit', desc: 'Herbal tea, essential oil roller and face mist - a well-being signal.' },
+      { icon: '👜', bg: 'cp-img-gold', title: 'Eco Tote with Snacks', desc: 'A soy candle and curated snacks for strong visual appeal.' },
+    ],
   },
-]
-
-const IDEAS_UNDER_1500 = [
-  { icon: '🪔', bg: 'cp-img-gold', title: 'Artisan Diya & Candle Set', desc: 'Festive, universally appropriate, easy to brand at scale.' },
-  { icon: '🖊️', bg: 'cp-img-warm', title: 'Branded Desk Essentials', desc: 'A quality pen with a printed notepad - utility meets personalisation.' },
-  { icon: '🍫', bg: 'cp-img-green', title: 'Mithai or Chocolate Box', desc: 'Feels premium when packaged well; appreciated across every team.' },
-  { icon: '🌱', bg: 'cp-img-mid', title: 'Potted Plant or Succulent', desc: 'Eco-conscious, and it stays on the desk long after Diwali.' },
-  { icon: '💌', bg: 'cp-img-gold', title: 'Personalised Card + E-Voucher', desc: 'Maximum employee choice while keeping a tangible element.' },
-]
-
-const IDEAS_1500_3000 = [
-  { icon: '🥜', bg: 'cp-img-warm', title: 'Premium Dry Fruit Hamper', desc: 'The most popular pick in this band - universal and easy to bulk order.' },
-  { icon: '📓', bg: 'cp-img-green', title: 'Personalised Desk Kit', desc: 'Branded journal + pen + wireless charger for hybrid teams.' },
-  { icon: '🧘', bg: 'cp-img-mid', title: 'Wellness Kit', desc: 'Herbal tea, essential oil roller and face mist - a well-being signal.' },
-  { icon: '👜', bg: 'cp-img-gold', title: 'Eco Tote with Snacks', desc: 'A soy candle and curated snacks for strong visual appeal.' },
-  { icon: '🍶', bg: 'cp-img-warm', title: 'Branded Steel Bottle or Coffee Set', desc: 'Practical and long-lasting, carries your identity daily.' },
-]
-
-const IDEAS_3000_PLUS = [
-  { icon: '🎁', bg: 'cp-img-gold', title: 'Luxury Hamper in a Wooden Crate', desc: 'Artisan chocolates and dry fruits - looks exceptional, travels well.' },
-  { icon: '💼', bg: 'cp-img-green', title: 'Full Branded Desk Kit', desc: 'Merchandise, premium notebook and a cable organiser - onboarding-grade.' },
-  { icon: '🎧', bg: 'cp-img-mid', title: 'Wireless Earbuds or Power Bank', desc: 'Broadly well received and useful long after Diwali.' },
-  { icon: '🧴', bg: 'cp-img-warm', title: 'Premium Self-Care Set', desc: 'Skincare, aromatherapy and gourmet coffee for senior hires.' },
-  { icon: '🎟️', bg: 'cp-img-gold', title: 'Experiential Voucher', desc: 'Dining, wellness or spa - a memorable moment over a physical object.' },
+  {
+    label: '₹2,000–₹3,500',
+    title: 'Signature Gifts for Senior Staff',
+    sub: 'For long-tenured employees and milestones where the gifting moment carries extra weight.',
+    ideas: [
+      { icon: '📓', bg: 'cp-img-green', title: 'Personalised Desk Kit', desc: 'Branded journal + pen + wireless charger for hybrid teams.' },
+      { icon: '🎧', bg: 'cp-img-mid', title: 'Wireless Earbuds or Power Bank', desc: 'Broadly well received and useful long after Diwali.' },
+      { icon: '🧴', bg: 'cp-img-warm', title: 'Premium Self-Care Set', desc: 'Skincare, aromatherapy and gourmet coffee for senior hires.' },
+    ],
+  },
+  {
+    label: '₹3,500 and Above',
+    title: 'Premium Picks for Leadership & Key Clients',
+    sub: 'Statement gifts for the relationships you cannot get wrong.',
+    ideas: [
+      { icon: '🎁', bg: 'cp-img-gold', title: 'Luxury Hamper in a Wooden Crate', desc: 'Artisan chocolates and dry fruits - looks exceptional, travels well.' },
+      { icon: '💼', bg: 'cp-img-green', title: 'Full Branded Desk Kit', desc: 'Merchandise, premium notebook and a cable organiser - onboarding-grade.' },
+      { icon: '🎟️', bg: 'cp-img-gold', title: 'Experiential Voucher', desc: 'Dining, wellness or spa - a memorable moment over a physical object.' },
+    ],
+  },
 ]
 
 const PLANNING_TIPS = [
@@ -86,7 +100,7 @@ const PLANNING_TIPS = [
     icon: '📅',
     bg: 'cp-img-gold',
     title: 'Order Early',
-    desc: 'Fully custom branded hampers: 6–8 weeks ahead. Semi-custom: 3–4 weeks. Ready-to-ship catalogue items: at least 2 weeks for pan-India delivery.',
+    desc: 'Confirm by 25 October for guaranteed delivery anywhere in India with logo branding: Diwali orders dispatch within 5 working days. Fully custom packaging or 500+ units: brief us by 10 October.',
   },
   {
     icon: '🖋️',
@@ -111,15 +125,15 @@ const PLANNING_TIPS = [
 const FAQS = [
   {
     q: 'What are the most popular Diwali gift ideas for employees?',
-    a: 'Dry fruit and nut hampers, branded desk kits, wellness sets, artisan diya sets, and personalised stationery bundles are consistently popular. Hampers in the ₹1,500–₹3,000 range work best for company-wide gifting.',
+    a: 'Dry fruit and nut hampers, branded desk kits, wellness sets, artisan diya sets, and personalised stationery bundles are consistently popular. Hampers in the ₹500–₹1,000 and ₹1,000–₹2,000 bands work best for company-wide gifting.',
   },
   {
     q: 'What is a reasonable Diwali gift budget per employee?',
-    a: 'Most mid-sized companies spend ₹1,500–₹3,000 per employee for company-wide gifting, with senior staff and key clients typically in the ₹3,000+ band. Choose the tier that matches your team size and company stage.',
+    a: 'Most companies spend ₹500–₹2,000 per employee for company-wide gifting, ₹2,000–₹3,500 for senior staff, and ₹3,500+ for leadership and key clients. Under-₹500 gifts work for very large teams. Choose the band that matches your team size and company stage.',
   },
   {
     q: 'How early should I place a bulk Diwali gift order?',
-    a: 'Fully custom branded hampers need 6–8 weeks of lead time. Semi-custom or pre-curated options need 3–4 weeks. Ready-to-ship catalogue items typically need at least 2 weeks for pan-India delivery.',
+    a: 'For Diwali 2026 (Sunday, 8 November), confirm by 25 October for guaranteed delivery anywhere in India with logo branding: orders dispatch within 5 working days, plus 2 to 3 days of courier time outside Bengaluru. If you need fully custom packaging or 500+ units, brief us by 10 October.',
   },
   {
     q: 'What is the minimum order quantity for bulk Diwali gifting?',
@@ -147,10 +161,10 @@ export default function DiwaliGiftsByBudgetClient({ products, categories }: { pr
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": "15 Diwali Gift Ideas for Employees by Budget",
-        "description": "15 Diwali gift ideas for employees sorted into 3 budget bands, from ₹1,500 to ₹3,000+. Personalisation tips, packaging ideas, MOQs and lead times for bulk orders.",
+        "description": "15 Diwali gift ideas for employees sorted into 5 budget bands, from under ₹500 to ₹3,500+. Personalisation tips, packaging ideas, MOQs and lead times for bulk orders.",
         "url": "https://themintbox.in/guides/diwali-gifts-for-employees-by-budget",
         "datePublished": "2026-09-27T00:00:00+05:30",
-        "dateModified": "2026-09-27T00:00:00+05:30",
+        "dateModified": "2026-10-03T00:00:00+05:30",
         "author": { "@type": "Organization", "name": "MintBox", "url": "https://themintbox.in" },
         "publisher": { "@type": "Organization", "name": "MintBox", "url": "https://themintbox.in" }
       }) }} />
@@ -200,7 +214,7 @@ export default function DiwaliGiftsByBudgetClient({ products, categories }: { pr
       <div className="cp-hero-chips">
         <div className="cp-container">
           <div className="cp-hero-badge-group">
-            <span className="cp-hero-badge">✓ 3 budget bands</span>
+            <span className="cp-hero-badge">✓ 5 budget bands</span>
             <span className="cp-hero-badge">✓ From 10 units</span>
             <span className="cp-hero-badge">✓ Pan-India delivery</span>
             <span className="cp-hero-badge">✓ Sample kits available</span>
@@ -213,7 +227,7 @@ export default function DiwaliGiftsByBudgetClient({ products, categories }: { pr
         <div className="cp-container--narrow">
           <QuickAnswerBox
             title="Quick Answer"
-            content="15 Diwali gift ideas for employees split across 3 budgets: under ₹1,500 (diya sets, desk essentials, mithai boxes), ₹1,500–₹3,000 (dry fruit hampers, wellness kits, personalised desk kits - the most common company-wide band), and ₹3,000+ (luxury hampers, tech accessories, experiential vouchers for leadership). MintBox hampers start from 10 units with pan-India delivery."
+            content="15 Diwali gift ideas for employees across 5 budgets: under ₹500 (diya sets, mithai boxes), ₹500–₹1,000 (desk essentials, bottle sets - the most common company-wide band), ₹1,000–₹2,000 (dry fruit hampers, wellness kits), ₹2,000–₹3,500 (personalised desk kits, tech accessories) and ₹3,500+ (luxury hampers for leadership and key clients). Minimum order is 10 units, and orders confirmed by 25 October are delivered before Diwali."
           />
           <EATSignal credentials={[
             'Diwali gifting for 200+ companies across India',
@@ -230,7 +244,7 @@ export default function DiwaliGiftsByBudgetClient({ products, categories }: { pr
         <div className="cp-container">
           <div className="cp-stats-grid cp-stats-grid--4">
             <div className="cp-stat-card">
-              <div className="cp-stat-value">3</div>
+              <div className="cp-stat-value">5</div>
               <div className="cp-stat-label">budget bands</div>
             </div>
             <div className="cp-stat-card">
@@ -238,80 +252,38 @@ export default function DiwaliGiftsByBudgetClient({ products, categories }: { pr
               <div className="cp-stat-label">gift ideas</div>
             </div>
             <div className="cp-stat-card">
-              <div className="cp-stat-value">25<span className="cp-stat-unit"> units</span></div>
+              <div className="cp-stat-value">10<span className="cp-stat-unit"> units</span></div>
               <div className="cp-stat-label">minimum hamper order</div>
             </div>
             <div className="cp-stat-card">
-              <div className="cp-stat-value">6–8<span className="cp-stat-unit"> wks</span></div>
-              <div className="cp-stat-label">lead time for fully custom orders</div>
+              <div className="cp-stat-value">25 Oct</div>
+              <div className="cp-stat-label">confirm by, for guaranteed delivery</div>
             </div>
           </div>
         </div>
       </section>
 
       {/* 4. IDEAS BY BAND */}
-      <section id="ideas" className="cp-section cp-section--cream">
-        <div className="cp-container">
-          <h2 className="cp-section-title">Festive Ideas for Large Teams</h2>
-          <p className="cp-section-sub">
-            Deliberate curation beats spend at this band - a thoughtfully chosen set of simple items always
-            outperforms a single generic one.
-          </p>
-          <div className="cp-cards-grid cp-cards-grid--3">
-            {IDEAS_UNDER_1500.map(card => (
-              <div key={card.title} className="cp-card">
-                <div className={`cp-card-icon ${card.bg}`} style={{ fontSize: '22px', width: '52px', height: '52px' }}>
-                  {card.icon}
+      {IDEA_BANDS.map((band, i) => (
+        <section key={band.label} id={i === 0 ? 'ideas' : undefined} className={`cp-section cp-section--${i % 2 === 0 ? 'cream' : 'white'}`}>
+          <div className="cp-container">
+            <div className="cp-section-eyebrow">{band.label}</div>
+            <h2 className="cp-section-title">{band.title}</h2>
+            <p className="cp-section-sub">{band.sub}</p>
+            <div className="cp-cards-grid cp-cards-grid--3">
+              {band.ideas.map(card => (
+                <div key={card.title} className="cp-card">
+                  <div className={`cp-card-icon ${card.bg}`} style={{ fontSize: '22px', width: '52px', height: '52px' }}>
+                    {card.icon}
+                  </div>
+                  <div className="cp-card-title">{card.title}</div>
+                  <p className="cp-card-desc">{card.desc}</p>
                 </div>
-                <div className="cp-card-title">{card.title}</div>
-                <p className="cp-card-desc">{card.desc}</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
-
-      <section className="cp-section cp-section--white">
-        <div className="cp-container">
-          <h2 className="cp-section-title">The Company-Wide Sweet Spot</h2>
-          <p className="cp-section-sub">
-            Enough budget for a genuinely multi-item hamper that feels curated rather than assembled.
-            MintBox&apos;s Diwali hamper collection starts here, from 10 units.
-          </p>
-          <div className="cp-cards-grid cp-cards-grid--3">
-            {IDEAS_1500_3000.map(card => (
-              <div key={card.title} className="cp-card">
-                <div className={`cp-card-icon ${card.bg}`} style={{ fontSize: '22px', width: '52px', height: '52px' }}>
-                  {card.icon}
-                </div>
-                <div className="cp-card-title">{card.title}</div>
-                <p className="cp-card-desc">{card.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="cp-section cp-section--cream">
-        <div className="cp-container">
-          <div className="cp-section-eyebrow">₹3,000 and Above</div>
-          <h2 className="cp-section-title">Premium Picks for Leadership &amp; Key Clients</h2>
-          <p className="cp-section-sub">
-            For long-tenured employees and key relationships where the gifting moment carries extra weight.
-          </p>
-          <div className="cp-cards-grid cp-cards-grid--3">
-            {IDEAS_3000_PLUS.map(card => (
-              <div key={card.title} className="cp-card">
-                <div className={`cp-card-icon ${card.bg}`} style={{ fontSize: '22px', width: '52px', height: '52px' }}>
-                  {card.icon}
-                </div>
-                <div className="cp-card-title">{card.title}</div>
-                <p className="cp-card-desc">{card.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      ))}
 
       {/* 5. PRODUCT SHOWCASE */}
       <section id="products" className="cp-section cp-section--white">
@@ -448,7 +420,7 @@ export default function DiwaliGiftsByBudgetClient({ products, categories }: { pr
       </section>
 
       <div className="cp-container--narrow" style={{ padding: '0 24px' }}>
-        <LastUpdatedDate date="2026-09-27" />
+        <LastUpdatedDate date="2026-10-03" />
       </div>
       <Footer />
       <WhatsAppFloat />

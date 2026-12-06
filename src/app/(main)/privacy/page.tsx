@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import { LegalPage } from '@/components/LegalPage'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Privacy Policy - How MintBox Handles Your Data | MintBox',
-  description:
-    'How MintBox collects, uses, and protects your information when you request a quote, browse the catalogue, or contact us.',
-}
+  description: 'How MintBox collects, uses, and protects your information when you request a quote, browse the catalogue, or contact us.',
+  path: '/privacy',
+})
 
 const LAST_UPDATED = 'May 23, 2026'
 

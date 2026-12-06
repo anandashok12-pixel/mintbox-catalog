@@ -123,6 +123,8 @@ const FAQ_ITEMS = [
 ]
 
 const RELATED = [
+  { href: '/collections/drinkware/personalized-coffee-mugs', label: 'Personalised Coffee Mugs' },
+  { href: '/collections/drinkware/customized-water-bottles', label: 'Customised Water Bottles' },
   { href: '/collections/corporate-gifts', label: 'All Collections' },
   { href: '/collections/stationery', label: 'Stationery' },
   { href: '/collections/tech-gifts', label: 'Tech Gifts' },

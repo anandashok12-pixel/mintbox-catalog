@@ -1,39 +1,20 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import PersonalizedMugsClient from '@/components/pages/PersonalizedMugsClient'
 import '../../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Personalized Coffee Mugs for Corporate Gifting | MintBox',
   description: 'Order personalised coffee mugs with your company logo. Ceramic, enamel and stainless steel options for bulk corporate gifting. MOQ 10 units, Pan-India delivery.',
-  alternates: { canonical: 'https://themintbox.in/collections/drinkware/personalized-coffee-mugs' },
-  openGraph: {
-    title: 'Personalized Coffee Mugs for Corporate Gifting | MintBox',
-    description: 'Order personalised coffee mugs with your company logo. Ceramic, enamel and stainless steel options for bulk corporate gifting. MOQ 10 units, Pan-India delivery.',
-    url: 'https://themintbox.in/collections/drinkware/personalized-coffee-mugs',
-    siteName: 'MintBox', locale: 'en_IN', type: 'website',
-  },
-}
-export const dynamic = 'force-dynamic'
+  path: '/collections/drinkware/personalized-coffee-mugs',
+})
+export const revalidate = 3600
 
 export default async function PersonalizedMugsPage() {
-  let products: any[] = []
-  let categories: any[] = []
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: { inStock: { equals: true } },
-        sort: 'order', limit: 500, depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) { console.error('[personalized-coffee-mugs] Payload query failed:', err) }
+  const data = await loadStorefront({ limit: 500 }, 'personalized-coffee-mugs')
+  let products = data.products
+  const { categories } = data
 
   // Filter to category-relevant products only
   const targetCat = categories.find((c: any) => {

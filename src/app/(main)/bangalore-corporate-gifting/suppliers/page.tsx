@@ -1,39 +1,20 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import SuppliersClient from '@/components/pages/SuppliersClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Corporate Gift Suppliers in Bangalore 2026 | MintBox',
   description: 'Find trusted corporate gift suppliers in Bangalore. MintBox offers branded, customised bulk corporate gifts with GST invoicing and pan-India delivery.',
-  alternates: { canonical: 'https://themintbox.in/bangalore-corporate-gifting/suppliers' },
-  openGraph: {
-    title: 'Corporate Gift Suppliers in Bangalore 2026 | MintBox',
-    description: 'Find trusted corporate gift suppliers in Bangalore. MintBox offers branded, customised bulk corporate gifts with GST invoicing and pan-India delivery.',
-    url: 'https://themintbox.in/bangalore-corporate-gifting/suppliers',
-    siteName: 'MintBox',
-    locale: 'en_IN',
-    type: 'article',
-  },
-}
+  path: '/bangalore-corporate-gifting/suppliers',
+  type: 'article',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function SuppliersPage() {
-  let products: any[] = []
-  let categories: any[] = []
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({ collection: 'products', where: { inStock: { equals: true } }, sort: 'order', limit: 500, depth: 1 }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[bangalore-suppliers] Payload query failed:', err)
-  }
+  const { products, categories } = await loadStorefront({ limit: 500 }, 'bangalore-suppliers')
+
   return <SuppliersClient products={products} categories={categories} />
 }
