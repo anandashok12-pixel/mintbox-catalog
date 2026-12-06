@@ -92,7 +92,7 @@ export const CLIENTS: FestivePageConfig = {
     },
     {
       q: 'Can MintBox handle our client gifting end to end?',
-      a: `Yes. We help you choose, add branding and a card, and ship to each client address across India with tracking. Minimum order is ${FACTS.moq} units and we reply to quote requests in ${FACTS.quoteTime}. If you prefer the classic option, see our <a href="/guides/diwali-dry-fruit-gift-boxes">Diwali dry fruit gift boxes</a>.`,
+      a: `Yes. We help you choose, add branding and a card, and ship to each client address across India with tracking. Minimum order is ${FACTS.moq} units, and we reply within ${FACTS.replyTime} on business days and send a quote within ${FACTS.quoteTime}. If you prefer the classic option, see our <a href="/guides/diwali-dry-fruit-gift-boxes">Diwali dry fruit gift boxes</a>.`,
     },
   ],
   quote: {

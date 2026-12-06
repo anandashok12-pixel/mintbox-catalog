@@ -19,7 +19,8 @@ export const FACTS = {
   orderByShort: ORDER_BY.short,
   dispatch: `${DISPATCH_LABEL} after confirmation`,
   moq: MOQ,
-  quoteTime: '1 hour',
+  replyTime: '1 hour',
+  quoteTime: '24 hours',
   city: 'Bengaluru',
   whatsapp: 'https://wa.me/919886537631',
 } as const

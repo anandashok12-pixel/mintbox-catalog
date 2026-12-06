@@ -251,7 +251,7 @@ export default function FestivePage({ config, sections }: Props) {
               <h2 className="cp-cta-title">{config.quote.title}</h2>
               <p className="cp-cta-sub">{config.quote.subtitle}</p>
               <ul className="fp-quote-points">
-                <li>Reply in {FACTS.quoteTime}, with a logo mockup</li>
+                <li>Reply within {FACTS.replyTime}, quote within {FACTS.quoteTime}</li>
                 <li>Minimum order {FACTS.moq} units per item</li>
                 <li>GST invoice in your company&rsquo;s name</li>
                 <li>
