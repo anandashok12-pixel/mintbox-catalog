@@ -3,14 +3,18 @@
 // loader hands us the whole `module.exports` object as the default import
 // (not just the makeWASocket function), and can't statically resolve
 // named exports reliably at all.
-import baileysPkg from '@whiskeysockets/baileys'
+import * as baileysNs from '@whiskeysockets/baileys'
 import type { WASocket } from '@whiskeysockets/baileys'
-const { makeWASocket, DisconnectReason, fetchLatestBaileysVersion, Browsers, downloadMediaMessage } = baileysPkg as any
+// Works for both module shapes: Baileys 7 is ESM (named exports, default =
+// makeWASocket); Baileys 6 is CJS (everything hangs off the default export).
+const baileysPkg = { ...((baileysNs as any).default ?? {}), ...baileysNs } as any
+const { makeWASocket, DisconnectReason, fetchLatestBaileysVersion, Browsers, downloadMediaMessage } = baileysPkg
 import { Boom } from '@hapi/boom'
 import pino from 'pino'
 import QRCode from 'qrcode'
 import { usePostgresAuthState, clearAuthState } from './authState.js'
 import { postToWebhook } from './webhook.js'
+import { pool } from './db.js'
 import { extractMessageContent } from './extract.js'
 
 const SESSION_ID = process.env.WHATSAPP_SESSION_ID || 'mintbox-main'
@@ -45,7 +49,10 @@ async function connect(): Promise<void> {
     auth: state,
     version,
     logger,
-    browser: Browsers.macOS('Desktop'),
+    // WhatsApp now rejects pairing (status 428 right after "attempting
+    // registration") for the macOS Desktop identity on current Baileys;
+    // Chrome on Linux pairs normally. Shows on the phone as "Chrome (Ubuntu)".
+    browser: Browsers.ubuntu('Chrome'),
 
     // --- Read-only posture. Every one of these matters (see the PRD). ---
     // Marking online steals notification delivery from the phone app -
@@ -93,18 +100,29 @@ async function connect(): Promise<void> {
         logger.warn('Logged out - clearing session, a fresh QR scan is required')
         await clearAuthState(SESSION_ID)
         await postToWebhook({ type: 'connection', status: 'logged_out', reason: String(lastDisconnect?.error) })
+        waitForQrRequest()
         return // do not reconnect automatically after a logout
       }
 
       await postToWebhook({ type: 'connection', status: 'disconnected', reason: String(lastDisconnect?.error) })
+
+      // 515 straight after a successful scan is WhatsApp telling a freshly
+      // paired client to reconnect with its new credentials - it is the last
+      // step of pairing, not a failure.
+      if (statusCode === DisconnectReason.restartRequired) {
+        logger.info('Pairing complete - reconnecting with the new session')
+        connect().catch((err) => logger.error({ err }, 'post-pairing reconnect failed'))
+        return
+      }
 
       if (!wasRegisteredBeforeThisAttempt) {
         // Never auto-retry a failed pairing attempt - that's what turned one
         // bad attempt into a burst of them before. Surface it and stop; a
         // human restarts the worker for the next single clean attempt.
         logger.error(
-          `Registration attempt failed (status ${statusCode}) before pairing completed. Not auto-retrying - restart the worker manually for another one-shot attempt.`,
+          `Registration attempt failed (status ${statusCode}) before pairing completed. Not auto-retrying - waiting for "Get a new QR code" in the CRM.`,
         )
+        waitForQrRequest()
         return
       }
 
@@ -124,12 +142,31 @@ async function connect(): Promise<void> {
     if (type !== 'notify') return
 
     for (const msg of messages) {
-      const jid = msg.key?.remoteJid
-      if (!jid) continue
+      const rawJid = msg.key?.remoteJid
+      if (!rawJid) continue
 
       // Never mirror group chats or broadcast/status - out of scope for a
       // 1:1 sales mirror, and explicitly excluded by the PRD.
-      if (jid.includes('@g.us') || jid.includes('broadcast') || jid === 'status@broadcast') continue
+      if (rawJid.includes('@g.us') || rawJid.includes('broadcast') || rawJid === 'status@broadcast') continue
+
+      // WhatsApp increasingly addresses chats by a private LID ("123@lid")
+      // instead of the phone number. The CRM keys contacts on the phone
+      // number, so resolve the LID; skip rather than invent a bogus number.
+      let jid = rawJid
+      if (rawJid.endsWith('@lid')) {
+        const alt = (msg.key as { remoteJidAlt?: string }).remoteJidAlt
+        const mapped = alt?.endsWith('@s.whatsapp.net')
+          ? alt
+          : await sock.signalRepository?.lidMapping?.getPNForLID?.(rawJid).catch(() => undefined)
+        if (!mapped) {
+          logger.warn({ lid: rawJid }, 'could not resolve a LID to a phone number - message not mirrored')
+          continue
+        }
+        jid = mapped
+      }
+      // Only 1:1 chats with a real number: channels/newsletters ("@newsletter"),
+      // communities and anything else non-personal are out of scope.
+      if (!jid.endsWith('@s.whatsapp.net')) continue
 
       if (!msg.message) continue // protocol messages, reactions-only, etc. - nothing to extract
 
@@ -157,7 +194,9 @@ async function connect(): Promise<void> {
         providerId,
         jid,
         fromMe: !!msg.key.fromMe,
-        pushName: msg.pushName || undefined,
+        // pushName is the sender's display name - on our own outgoing
+        // messages that is us, not the customer.
+        pushName: msg.key.fromMe ? undefined : msg.pushName || undefined,
         text: content.text,
         sentAt,
         media,
@@ -169,6 +208,31 @@ async function connect(): Promise<void> {
   //   sock.readMessages(...)        - would mark chats read on the phone, hiding unread state
   //   sock.sendPresenceUpdate(...)  - would broadcast online/typing status
   // This socket only listens.
+}
+
+/**
+ * After a failed/expired pairing or a logout the worker goes idle rather than
+ * retrying on its own. A person asks for one more attempt with the CRM's
+ * "Get a new QR code" button, which stamps whatsapp_session.qr_requested_at;
+ * we poll for a stamp newer than the moment we went idle.
+ */
+let qrWaitTimer: ReturnType<typeof setInterval> | undefined
+function waitForQrRequest() {
+  if (qrWaitTimer) return
+  const idleSince = new Date()
+  qrWaitTimer = setInterval(async () => {
+    try {
+      const { rows } = await pool.query('SELECT qr_requested_at FROM whatsapp_session LIMIT 1')
+      const requested = rows[0]?.qr_requested_at as Date | null | undefined
+      if (!requested || requested <= idleSince) return
+      clearInterval(qrWaitTimer)
+      qrWaitTimer = undefined
+      logger.info('New QR requested from the CRM - starting one pairing attempt')
+      connect().catch((err) => logger.error({ err }, 'requested connect failed'))
+    } catch (err) {
+      logger.error({ err }, 'checking for a QR request failed')
+    }
+  }, 10_000)
 }
 
 startHeartbeat()

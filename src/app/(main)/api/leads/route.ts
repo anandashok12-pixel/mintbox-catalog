@@ -46,6 +46,12 @@ interface LeadRequest {
   phone?: string
   occasion?: string
   notes?: string
+  /**
+   * Customer-facing one-line summary of what was asked for, shown in the
+   * confirmation email in place of `notes` (which may hold internal context
+   * such as the landing page). Optional; older forms omit it.
+   */
+  summary?: string
   items?: LeadItem[]
   attribution?: {
     firstTouch?: TouchInput
@@ -103,13 +109,21 @@ interface SourceSummary {
   formPage?: string
 }
 
+// Email clients need absolute URLs and a PNG (Gmail/Outlook drop WebP).
+const EMAIL_LOGO_URL = 'https://themintbox.in/email/mintbox-logo.png'
+const DIWALI_CATALOGUE_URL = 'https://drive.google.com/file/d/16bB4U9aXXF4XdpbhoEN7HxkufD17k4UH/view?usp=drive_link'
+
+function emailLogo(width: number): string {
+  return `<a href="https://themintbox.in" style="text-decoration:none;"><img src="${EMAIL_LOGO_URL}" width="${width}" height="${Math.round((width * 156) / 440)}" alt="MintBox" style="display:block;margin:0 auto;border:0;outline:none;"></a>`
+}
+
 function teamEmailHtml(lead: LeadRequest, refCode: string, estimatedTotal: number, src: SourceSummary): string {
   const leadItems = lead.items ?? []
   const itemRows = leadItems
     .map(
       (item) => `
       <tr>
-        <td style="padding:8px 12px;border-bottom:1px solid #e8e0d0;">${item.productName}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #e8e0d0;">${escapeHtml(item.productName)}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #e8e0d0;text-align:center;">${item.quantity}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #e8e0d0;text-align:right;">₹${item.unitPrice.toLocaleString('en-IN')}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #e8e0d0;text-align:right;">₹${(item.quantity * item.unitPrice).toLocaleString('en-IN')}</td>
@@ -125,26 +139,26 @@ function teamEmailHtml(lead: LeadRequest, refCode: string, estimatedTotal: numbe
     <tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(13,61,43,0.1);">
         <tr>
-          <td style="background:#0D3D2B;padding:28px 32px;">
-            <h1 style="margin:0;color:#C9A84C;font-size:24px;font-weight:700;letter-spacing:2px;">MINTBOX</h1>
-            <p style="margin:4px 0 0;color:#a8c4b8;font-size:13px;">New Quote Request  -  ${refCode}</p>
+          <td style="background:#ffffff;padding:24px 32px 18px;text-align:center;border-bottom:3px solid #C9A84C;">
+            ${emailLogo(150)}
+            <p style="margin:10px 0 0;color:#0D3D2B;font-size:13px;font-weight:600;">New Quote Request - ${refCode}</p>
           </td>
         </tr>
         <tr>
           <td style="padding:32px;">
             <h2 style="color:#0D3D2B;font-size:18px;margin:0 0 20px;">Contact Details</h2>
             <table width="100%" cellpadding="0" cellspacing="0">
-              <tr><td style="padding:6px 0;color:#666;width:120px;">Name</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${lead.name}</td></tr>
-              <tr><td style="padding:6px 0;color:#666;">Company</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${lead.company}</td></tr>
-              <tr><td style="padding:6px 0;color:#666;">Email</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${lead.email}</td></tr>
-              <tr><td style="padding:6px 0;color:#666;">Phone</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${lead.phone || ' - '}</td></tr>
+              <tr><td style="padding:6px 0;color:#666;width:120px;">Name</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${escapeHtml(lead.name)}</td></tr>
+              <tr><td style="padding:6px 0;color:#666;">Company</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${escapeHtml(lead.company || 'Not provided')}</td></tr>
+              <tr><td style="padding:6px 0;color:#666;">Email</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${escapeHtml(lead.email)}</td></tr>
+              <tr><td style="padding:6px 0;color:#666;">Phone</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${escapeHtml(lead.phone || ' - ')}</td></tr>
               <tr><td style="padding:6px 0;color:#666;">Occasion</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${lead.occasion ? formatOccasion(lead.occasion) : ' - '}</td></tr>
               <tr><td style="padding:6px 0;color:#666;">Source</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${escapeHtml(src.channel || 'unknown')}</td></tr>
               <tr><td style="padding:6px 0;color:#666;">Entry page</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;word-break:break-all;">${escapeHtml(src.entryPage || ' - ')}</td></tr>
               ${src.referrer ? `<tr><td style="padding:6px 0;color:#666;">Referrer</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;word-break:break-all;">${escapeHtml(src.referrer)}</td></tr>` : ''}
               <tr><td style="padding:6px 0;color:#666;">Form page</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;word-break:break-all;">${escapeHtml(src.formPage || ' - ')}</td></tr>
             </table>
-            ${lead.notes ? `<div style="margin-top:16px;padding:12px 16px;background:#f5f2ec;border-left:3px solid #C9A84C;border-radius:4px;"><p style="margin:0;color:#555;font-size:14px;">${lead.notes}</p></div>` : ''}
+            ${lead.notes ? `<div style="margin-top:16px;padding:12px 16px;background:#f5f2ec;border-left:3px solid #C9A84C;border-radius:4px;"><p style="margin:0;color:#555;font-size:14px;">${escapeHtml(lead.notes).replace(/\n/g, '<br>')}</p></div>` : ''}
             <h2 style="color:#0D3D2B;font-size:18px;margin:28px 0 16px;">Requested Items</h2>
             <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e8e0d0;border-radius:8px;overflow:hidden;">
               <tr style="background:#0D3D2B;">
@@ -159,7 +173,7 @@ function teamEmailHtml(lead: LeadRequest, refCode: string, estimatedTotal: numbe
                 <td style="padding:12px;text-align:right;font-weight:700;color:#0D3D2B;font-size:16px;">₹${estimatedTotal.toLocaleString('en-IN')}</td>
               </tr>
             </table>
-            <p style="margin:24px 0 0;font-size:12px;color:#999;">This is an automated notification from the MintBox catalog. Reply to ${lead.email} to respond.</p>
+            <p style="margin:24px 0 0;font-size:12px;color:#999;">This is an automated notification from the MintBox catalog. Reply to ${escapeHtml(lead.email)} to respond.</p>
           </td>
         </tr>
       </table>
@@ -171,12 +185,20 @@ function teamEmailHtml(lead: LeadRequest, refCode: string, estimatedTotal: numbe
 
 function customerEmailHtml(lead: LeadRequest, refCode: string, estimatedTotal: number): string {
   const leadItems = lead.items ?? []
+  const company = lead.company?.trim()
+  const firstName = lead.name.trim().replace(/^./, (c) => c.toUpperCase())
   const itemList = leadItems
     .map(
       (item) =>
-        `<li style="padding:6px 0;border-bottom:1px solid #e8e0d0;display:flex;justify-content:space-between;">${item.productName} × ${item.quantity} &mdash; <strong>₹${(item.quantity * item.unitPrice).toLocaleString('en-IN')}</strong></li>`,
+        `<li style="padding:6px 0;border-bottom:1px solid #e8e0d0;display:flex;justify-content:space-between;">${escapeHtml(item.productName)} × ${item.quantity} - <strong>₹${(item.quantity * item.unitPrice).toLocaleString('en-IN')}</strong></li>`,
     )
     .join('')
+  // Show the customer what they asked for. Forms that pass `summary` keep
+  // internal context out of `notes`; older forms put the buyer's own words
+  // in `notes`, which are fine to echo back.
+  const asked = lead.summary?.trim() || lead.notes?.trim()
+  const row = (label: string, value: string) =>
+    `<tr><td style="padding:6px 0;color:#666;width:140px;">${label}</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${escapeHtml(value)}</td></tr>`
 
   return `
 <!DOCTYPE html>
@@ -186,40 +208,51 @@ function customerEmailHtml(lead: LeadRequest, refCode: string, estimatedTotal: n
     <tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(13,61,43,0.1);">
         <tr>
-          <td style="background:#0D3D2B;padding:32px;text-align:center;">
-            <h1 style="margin:0;color:#C9A84C;font-size:28px;font-weight:700;letter-spacing:3px;">MINTBOX</h1>
-            <p style="margin:8px 0 0;color:#a8c4b8;font-size:14px;">Premium Corporate Gifting</p>
+          <td style="background:#ffffff;padding:32px 32px 22px;text-align:center;border-bottom:3px solid #C9A84C;">
+            ${emailLogo(220)}
+            <p style="margin:12px 0 0;color:#5b7a6c;font-size:13px;letter-spacing:2px;text-transform:uppercase;">Premium Corporate Gifting</p>
           </td>
         </tr>
         <tr>
           <td style="padding:40px 32px;">
-            <h2 style="color:#0D3D2B;font-size:22px;margin:0 0 8px;">Thank you, ${lead.name}!</h2>
-            <p style="color:#555;line-height:1.6;margin:0 0 24px;">We've received your gifting request from <strong>${lead.company}</strong>. Our team will review your pack and reach out with final pricing and customisation options within 24 hours.</p>
+            <h2 style="color:#0D3D2B;font-size:22px;margin:0 0 8px;">Thank you, ${escapeHtml(firstName)}!</h2>
+            <p style="color:#555;line-height:1.6;margin:0 0 24px;">We've received your request${company ? ` from <strong>${escapeHtml(company)}</strong>` : ''}. We reply within 1 hour on business days${leadItems.length ? ', then send final pricing and customisation options for your pack' : ''}.</p>
             <div style="background:#f5f2ec;border-radius:8px;padding:16px 20px;margin-bottom:28px;text-align:center;">
               <p style="margin:0;color:#666;font-size:13px;letter-spacing:1px;">YOUR REFERENCE CODE</p>
               <p style="margin:8px 0 0;color:#0D3D2B;font-size:24px;font-weight:700;letter-spacing:3px;">${refCode}</p>
             </div>
-            <h3 style="color:#0D3D2B;font-size:16px;margin:0 0 12px;">Details You Shared</h3>
-            <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;">
-              <tr><td style="padding:6px 0;color:#666;width:140px;">Name</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${lead.name}</td></tr>
-              <tr><td style="padding:6px 0;color:#666;">Company</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${lead.company || ' - '}</td></tr>
-              <tr><td style="padding:6px 0;color:#666;">Email</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${lead.email}</td></tr>
-              <tr><td style="padding:6px 0;color:#666;">Phone</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${lead.phone || ' - '}</td></tr>
-              <tr><td style="padding:6px 0;color:#666;">Occasion</td><td style="padding:6px 0;color:#1a1a1a;font-weight:500;">${lead.occasion ? formatOccasion(lead.occasion) : ' - '}</td></tr>
+            <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;background:#0D3D2B;border-radius:8px;">
+              <tr><td style="padding:22px 24px;text-align:center;">
+                <p style="margin:0;color:#C9A84C;font-size:12px;font-weight:700;letter-spacing:2px;">DIWALI 2026 CATALOGUE</p>
+                <p style="margin:8px 0 16px;color:#e4ede8;font-size:14px;line-height:1.5;">While we prepare your quote, browse our hampers, gift boxes and executive sets.</p>
+                <a href="${DIWALI_CATALOGUE_URL}" style="display:inline-block;padding:12px 24px;background:#C9A84C;color:#0D3D2B;font-size:14px;font-weight:700;text-decoration:none;border-radius:6px;">Explore &amp; download the catalogue</a>
+              </td></tr>
             </table>
-            ${lead.notes ? `<div style="margin:0 0 20px;padding:12px 16px;background:#f5f2ec;border-left:3px solid #C9A84C;border-radius:4px;"><p style="margin:0;color:#555;font-size:14px;">${lead.notes}</p></div>` : ''}
-            <h3 style="color:#0D3D2B;font-size:16px;margin:0 0 12px;">Your Pack Summary</h3>
+            <h3 style="color:#0D3D2B;font-size:16px;margin:0 0 12px;">Details you shared</h3>
+            <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;">
+              ${row('Name', lead.name)}
+              ${company ? row('Company', company) : ''}
+              ${row('Email', lead.email)}
+              ${lead.phone ? row('Phone', lead.phone) : ''}
+              ${lead.occasion ? row('Occasion', formatOccasion(lead.occasion)) : ''}
+            </table>
+            ${asked ? `<h3 style="color:#0D3D2B;font-size:16px;margin:0 0 12px;">Your request</h3><div style="margin:0 0 20px;padding:12px 16px;background:#f5f2ec;border-left:3px solid #C9A84C;border-radius:4px;"><p style="margin:0;color:#555;font-size:14px;line-height:1.6;">${escapeHtml(asked).replace(/\n/g, '<br>')}</p></div>` : ''}
+            ${
+              leadItems.length
+                ? `<h3 style="color:#0D3D2B;font-size:16px;margin:0 0 12px;">Your pack summary</h3>
             <ul style="list-style:none;padding:0;margin:0 0 16px;">
               ${itemList}
             </ul>
-            <p style="text-align:right;margin:0;font-weight:700;color:#0D3D2B;font-size:16px;">Estimated Total: ₹${estimatedTotal.toLocaleString('en-IN')}</p>
-            <p style="margin:24px 0 0;color:#888;font-size:12px;">* Final pricing may vary based on quantity, customisation, and delivery. We'll send you a detailed quote soon.</p>
+            ${estimatedTotal > 0 ? `<p style="text-align:right;margin:0;font-weight:700;color:#0D3D2B;font-size:16px;">Estimated total: ₹${estimatedTotal.toLocaleString('en-IN')}</p>` : ''}
+            <p style="margin:24px 0 0;color:#888;font-size:12px;">* Final pricing may vary based on quantity, customisation, and delivery. We'll send you a detailed quote soon.</p>`
+                : ''
+            }
           </td>
         </tr>
         <tr>
           <td style="background:#0D3D2B;padding:20px 32px;text-align:center;">
             <p style="margin:0;color:#a8c4b8;font-size:13px;">Questions? Email us at <a href="mailto:hello@themintbox.in" style="color:#C9A84C;">hello@themintbox.in</a></p>
-            <p style="margin:8px 0 0;color:#6a9d8a;font-size:12px;">© 2025 MintBox  -  themintbox.in</p>
+            <p style="margin:8px 0 0;color:#6a9d8a;font-size:12px;">© ${new Date().getFullYear()} MintBox - <a href="https://themintbox.in" style="color:#C9A84C;text-decoration:none;">themintbox.in</a></p>
           </td>
         </tr>
       </table>
@@ -233,10 +266,13 @@ export async function POST(req: NextRequest) {
   try {
     const body: LeadRequest = await req.json()
 
-    const { name, email } = body
+    const { name } = body
     const phone = typeof body.phone === 'string' ? body.phone.trim() : ''
-    if (!name || !email || !phone) {
-      return NextResponse.json({ error: 'Missing required fields: name, email, phone' }, { status: 400 })
+    const givenEmail = typeof body.email === 'string' ? body.email.trim() : ''
+    // Email is optional for phone-first forms (the Diwali catalogue pop-up);
+    // name and phone are always required.
+    if (!name || !phone) {
+      return NextResponse.json({ error: 'Missing required fields: name, phone' }, { status: 400 })
     }
     if (!isValidPhone(phone)) {
       return NextResponse.json({ error: 'Please enter a valid phone number' }, { status: 400 })
@@ -244,11 +280,28 @@ export async function POST(req: NextRequest) {
     body.phone = phone
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email)) {
+    if (givenEmail && !emailRegex.test(givenEmail)) {
       return NextResponse.json({ error: 'Invalid email address' }, { status: 400 })
     }
+    // leads.email is NOT NULL in the database. Rather than migrate production
+    // for this, phone-only leads get a placeholder on the reserved .invalid TLD
+    // (it can never deliver), and no confirmation email is sent to them.
+    const hasEmail = Boolean(givenEmail)
+    const email = hasEmail ? givenEmail : `phone-${phone.replace(/\D/g, '')}@no-email.invalid`
+    body.email = hasEmail ? givenEmail : 'Not provided (phone only)'
 
-    const items = Array.isArray(body.items) ? body.items : []
+    // Product ids arrive as strings from some forms; the relationship needs
+    // the numeric id. Anything that is not a numeric id is dropped from the
+    // relationship (the product name is still kept) so a bad id can never
+    // reject the whole lead.
+    const items = (Array.isArray(body.items) ? body.items : []).map((item) => ({
+      productId: /^\d+$/.test(String(item.productId ?? '')) ? String(item.productId) : '',
+      productName: String(item.productName ?? '').slice(0, 300),
+      quantity: Math.max(0, Number(item.quantity) || 0),
+      unitPrice: Math.max(0, Number(item.unitPrice) || 0),
+    }))
+    // The email templates read body.items; give them the cleaned values.
+    body.items = items
     const estimatedTotal = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0)
     const company = body.company?.trim() || 'Not provided'
 
@@ -289,7 +342,7 @@ export async function POST(req: NextRequest) {
         occasion: occasion as any,
         notes,
         items: items.map((item) => ({
-          product: item.productId,
+          product: item.productId ? Number(item.productId) : undefined,
           productName: item.productName,
           quantity: item.quantity,
           unitPrice: item.unitPrice,
@@ -325,7 +378,7 @@ export async function POST(req: NextRequest) {
       resend.emails.send({
         from: 'MintBox <noreply@themintbox.in>',
         to: notifyEmails,
-        subject: `New Quote Request ${refCode}  -  ${company}`,
+        subject: `New Quote Request ${refCode} - ${company}`,
         html: teamEmailHtml(body, refCode, estimatedTotal, {
           channel,
           entryPage: first?.landingPage,
@@ -333,12 +386,14 @@ export async function POST(req: NextRequest) {
           formPage,
         }),
       }),
-      resend.emails.send({
-        from: 'MintBox <noreply@themintbox.in>',
-        to: email,
-        subject: `Your MintBox request is confirmed  -  ${refCode}`,
-        html: customerEmailHtml(body, refCode, estimatedTotal),
-      }),
+      hasEmail
+        ? resend.emails.send({
+            from: 'MintBox <noreply@themintbox.in>',
+            to: email,
+            subject: `Your MintBox request is confirmed - ${refCode}`,
+            html: customerEmailHtml(body, refCode, estimatedTotal),
+          })
+        : Promise.reject(new Error('No email given; confirmation skipped')),
     ])
 
     const teamEmailSent = teamMailResult.status === 'fulfilled'
@@ -347,7 +402,7 @@ export async function POST(req: NextRequest) {
     if (!teamEmailSent) {
       console.error('Team lead email send failed:', teamMailResult.reason)
     }
-    if (!confirmationEmailSent) {
+    if (!confirmationEmailSent && hasEmail) {
       console.error('Customer confirmation email send failed:', customerMailResult.reason)
     }
 

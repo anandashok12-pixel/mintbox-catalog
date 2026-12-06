@@ -3,10 +3,11 @@ import type { Stage } from './types'
 export const STAGES: { value: Stage; label: string; number: string }[] = [
   { value: 'new', label: 'New', number: '01' },
   { value: 'qualified', label: 'Qualified', number: '02' },
-  { value: 'quoted', label: 'Quoted', number: '03' },
-  { value: 'negotiation', label: 'Negotiation', number: '04' },
-  { value: 'won', label: 'Won', number: '05' },
-  { value: 'lost', label: 'Lost', number: '06' },
+  { value: 'sample', label: 'Sample', number: '03' },
+  { value: 'quoted', label: 'Quoted', number: '04' },
+  { value: 'negotiation', label: 'Negotiation', number: '05' },
+  { value: 'won', label: 'Won', number: '06' },
+  { value: 'lost', label: 'Lost', number: '07' },
 ]
 
 export const LOST_REASONS = [
@@ -45,9 +46,9 @@ export const CONTACT_CHANNELS = [
 ]
 
 export const BUCKET_ACCENT: Record<string, string> = {
-  waiting_on_you: '#B8972E',
-  deadline_at_risk: '#B45232',
-  quoted_gone_quiet: '#C47A2C',
-  open_no_next_action: '#6B8778',
-  dormant: '#8B877D',
+  waiting_on_you: '#2f6fed',
+  deadline_at_risk: '#d84d4d',
+  quoted_gone_quiet: '#d98a2b',
+  open_no_next_action: '#8a93a3',
+  dormant: '#b4b9c2',
 }

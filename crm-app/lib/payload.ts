@@ -1,4 +1,4 @@
-import type { Contact, Deal, Message, PaginatedResponse, User, WhatsappSession } from './types'
+import type { Contact, Deal, GmailSyncState, Message, PaginatedResponse, Task, User, WhatsappSession } from './types'
 
 const apiBase = '/payload-api'
 const payloadAdminBase = (process.env.NEXT_PUBLIC_PAYLOAD_URL || 'https://themintbox.in').replace(/\/$/, '')
@@ -42,6 +42,12 @@ export async function getCurrentUser(token: string): Promise<User> {
   return result.user
 }
 
+/** Swap a still-valid token for a fresh one so the installed app stays signed in. */
+export async function refreshSession(token: string): Promise<string | null> {
+  const result = await request<{ refreshedToken?: string }>('/api/users/refresh-token', { method: 'POST' }, token)
+  return result.refreshedToken || null
+}
+
 export async function getDeals(token: string): Promise<Deal[]> {
   const result = await request<PaginatedResponse<Deal>>(
     '/api/deals?limit=500&depth=1&sort=-updatedAt',
@@ -55,6 +61,11 @@ export async function getWhatsappSession(token: string): Promise<WhatsappSession
   return request('/api/globals/whatsapp-session?depth=1', { cache: 'no-store' }, token)
 }
 
+/** Ask an idle worker for one fresh pairing attempt (see whatsapp-worker waitForQrRequest). */
+export async function requestWhatsappQr(token: string): Promise<void> {
+  await request('/api/globals/whatsapp-session', { method: 'POST', body: JSON.stringify({ qrRequestedAt: new Date().toISOString() }) }, token)
+}
+
 export async function getWhatsappMessages(token: string): Promise<Message[]> {
   const result = await request<PaginatedResponse<Message>>(
     '/api/messages?where[channel][equals]=whatsapp&limit=500&depth=1&sort=-sentAt',
@@ -62,6 +73,72 @@ export async function getWhatsappMessages(token: string): Promise<Message[]> {
     token,
   )
   return result.docs
+}
+
+export async function getEmailMessages(token: string): Promise<Message[]> {
+  const result = await request<PaginatedResponse<Message>>(
+    '/api/messages?where[channel][equals]=email&limit=500&depth=1&sort=-sentAt',
+    { cache: 'no-store' },
+    token,
+  )
+  return result.docs
+}
+
+export async function getGmailSync(token: string): Promise<GmailSyncState> {
+  return request('/api/globals/gmail-sync?depth=0', { cache: 'no-store' }, token)
+}
+
+export interface SendEmailInput {
+  mailbox: string
+  to: string
+  cc?: string
+  subject: string
+  body: string
+  contactId?: string | number
+  dealId?: string | number
+  replyToMessageId?: string | number
+  signature?: boolean
+}
+
+export interface DraftEmailInput {
+  mailbox: string
+  to: string
+  subject?: string
+  instructions: string
+  currentDraft?: string
+  contactId?: string | number
+  dealId?: string | number
+}
+
+export async function draftEmail(token: string, data: DraftEmailInput): Promise<{ subject: string; body: string }> {
+  return request('/api/email/draft', { method: 'POST', body: JSON.stringify(data) }, token)
+}
+
+export interface EmailSignature { mailbox: string; signature?: string | null }
+
+export async function getEmailSignatures(token: string): Promise<EmailSignature[]> {
+  const result = await request<{ signatures?: EmailSignature[] | null }>('/api/globals/email-settings?depth=0', { cache: 'no-store' }, token)
+  return (result.signatures || []).map(({ mailbox, signature }) => ({ mailbox, signature }))
+}
+
+export async function saveEmailSignatures(token: string, signatures: EmailSignature[]): Promise<void> {
+  await request('/api/globals/email-settings', { method: 'POST', body: JSON.stringify({ signatures }) }, token)
+}
+
+export async function sendEmail(token: string, data: SendEmailInput): Promise<Message> {
+  const result = await request<{ message: Message }>('/api/email/send', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }, token)
+  return result.message
+}
+
+export async function startGmailConnect(token: string, mailbox: string): Promise<string> {
+  const result = await request<{ url: string }>('/api/email/oauth/start', {
+    method: 'POST',
+    body: JSON.stringify({ mailbox }),
+  }, token)
+  return result.url
 }
 
 export function payloadFileUrl(url?: string | null): string | null {
@@ -80,6 +157,57 @@ export async function updateDeal(
     body: JSON.stringify(data),
   }, token)
   return 'doc' in result ? result.doc : result
+}
+
+export async function updateMessage(token: string, id: string | number, data: Partial<Message>): Promise<void> {
+  await request(`/api/messages/${id}`, { method: 'PATCH', body: JSON.stringify(data) }, token)
+}
+
+/** File many messages under one deal (or none) in a single bulk PATCH. */
+export async function tagMessages(token: string, ids: (string | number)[], dealId: string | number | null): Promise<void> {
+  if (ids.length === 0) return
+  const where = ids.map((id, index) => `where[id][in][${index}]=${encodeURIComponent(String(id))}`).join('&')
+  await request(`/api/messages?${where}&limit=${ids.length}&depth=0`, {
+    method: 'PATCH',
+    // Postgres ids are numeric; the UI keys deals by string.
+    body: JSON.stringify({ deal: dealId === null || Number.isNaN(Number(dealId)) ? dealId : Number(dealId) }),
+  }, token)
+}
+
+export async function getTasks(token: string): Promise<Task[]> {
+  const result = await request<PaginatedResponse<Task>>(
+    '/api/tasks?limit=500&sort=-createdAt',
+    { cache: 'no-store' },
+    token,
+  )
+  return result.docs
+}
+
+export async function createTask(
+  token: string,
+  data: { label: string; dueDate?: string | null },
+): Promise<Task> {
+  const result = await request<{ doc: Task } | Task>('/api/tasks', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }, token)
+  return 'doc' in result ? result.doc : result
+}
+
+export async function updateTask(
+  token: string,
+  id: string | number,
+  data: Partial<Task>,
+): Promise<Task> {
+  const result = await request<{ doc: Task } | Task>(`/api/tasks/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  }, token)
+  return 'doc' in result ? result.doc : result
+}
+
+export async function deleteTask(token: string, id: string | number): Promise<void> {
+  await request(`/api/tasks/${id}`, { method: 'DELETE' }, token)
 }
 
 export function payloadAdminDealUrl(id: string | number): string {
@@ -101,6 +229,18 @@ export async function createContact(
 ): Promise<Contact> {
   const result = await request<{ doc: Contact } | Contact>('/api/contacts', {
     method: 'POST',
+    body: JSON.stringify(data),
+  }, token)
+  return 'doc' in result ? result.doc : result
+}
+
+export async function updateContact(
+  token: string,
+  id: string | number,
+  data: Partial<Contact>,
+): Promise<Contact> {
+  const result = await request<{ doc: Contact } | Contact>(`/api/contacts/${id}`, {
+    method: 'PATCH',
     body: JSON.stringify(data),
   }, token)
   return 'doc' in result ? result.doc : result

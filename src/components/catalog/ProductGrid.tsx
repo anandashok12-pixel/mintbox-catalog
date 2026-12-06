@@ -1,7 +1,7 @@
 'use client'
 
-import Image from 'next/image'
 import { useCartStore } from '@/lib/cartStore'
+import ProductCardImage from './ProductCardImage'
 
 interface Feature {
   feature: string
@@ -38,6 +38,7 @@ interface ProductGridProps {
   products: Product[]
   categories: Category[]
   search: string
+  minPrice: number
   maxPrice: number
   onProductClick: (product: Product) => void
 }
@@ -46,6 +47,7 @@ export default function ProductGrid({
   products,
   categories,
   search,
+  minPrice,
   maxPrice,
   onProductClick,
 }: ProductGridProps) {
@@ -53,6 +55,7 @@ export default function ProductGrid({
 
   const filtered = products.filter((p) => {
     if (search && !p.name.toLowerCase().includes(search.toLowerCase())) return false
+    if (p.price < minPrice) return false
     if (p.price > maxPrice) return false
     return true
   })
@@ -92,14 +95,14 @@ export default function ProductGrid({
 
   return (
     <div className="product-sections">
-      {grouped.map(({ cat, items }) => (
+      {grouped.map(({ cat, items }, groupIndex) => (
         <section key={cat.id} id={`cat-${cat.name}`} className="cat-section">
           <div className="cat-section-header">
             <h2 className="cat-title">{cat.name}</h2>
             <span className="cat-count">{items.length} {items.length === 1 ? 'item' : 'items'}</span>
           </div>
           <div className="product-grid">
-            {items.map((product) => {
+            {items.map((product, i) => {
               const imageUrl =
                 product.image?.sizes?.card?.url || product.image?.url || null
               return (
@@ -113,18 +116,14 @@ export default function ProductGrid({
                 >
                   <div className="product-card-image">
                     {imageUrl ? (
-                      <Image
+                      <ProductCardImage
                         src={imageUrl}
                         alt={product.name}
-                        fill
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 240px"
-                        // TEMPORARY: Vercel Image Optimization quota is exhausted
-                        // (402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED), so serve
-                        // originals straight from Blob CDN. Remove once the plan is
-                        // upgraded so AVIF/WebP variants come back.
-                        unoptimized
-                        style={{ objectFit: 'cover' }}
+                        // First row of the first section is above the fold.
+                        eager={groupIndex === 0 && i < 4}
                       />
+                    ) : product.emoji ? (
+                      <span className="product-card-emoji" aria-hidden="true">{product.emoji}</span>
                     ) : (
                       <span className="product-card-placeholder" aria-hidden="true" />
                     )}

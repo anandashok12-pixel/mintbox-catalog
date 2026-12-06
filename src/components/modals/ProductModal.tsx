@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { useCartStore } from '@/lib/cartStore'
 
@@ -37,10 +37,24 @@ interface Product {
 interface ProductModalProps {
   product: Product
   onClose: () => void
+  /**
+   * Replaces "Add to Pack" (the site cart) with a custom action, e.g. adding
+   * the product to a quote on a landing page. Hides the quantity picker.
+   */
+  action?: { label: string; onClick: () => void }
 }
 
-export default function ProductModal({ product, onClose }: ProductModalProps) {
-  const [qty, setQty] = useState(1)
+export default function ProductModal({ product, onClose, action }: ProductModalProps) {
+  const minQty = product.moq || 1
+  const [qty, setQty] = useState(minQty)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
   const addItem = useCartStore((s) => s.addItem)
 
   const cat = typeof product.category === 'object' ? product.category : null
@@ -78,6 +92,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
         emoji: product.emoji || undefined,
         imageUrl: imageUrlVal,
         categoryName: cat?.name || '',
+        moq: product.moq || undefined,
       })
       if (qty > 1) {
         updateQty(product.id, qty)
@@ -88,8 +103,8 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="product-modal" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}>×</button>
+      <div className="product-modal" role="dialog" aria-modal="true" aria-label={product.name} onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
 
         <div className="product-modal-image-pane" style={{ position: 'relative' }}>
           {imageUrl ? (
@@ -101,7 +116,9 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
               style={{ objectFit: 'contain' }}
             />
           ) : (
-            <div className="product-modal-emoji-fallback" aria-hidden="true" />
+            <div className="product-modal-emoji-fallback" aria-hidden="true">
+              {product.emoji && <span>{product.emoji}</span>}
+            </div>
           )}
         </div>
 
@@ -119,7 +136,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
 
           <p className="product-modal-price">
             ₹{product.price.toLocaleString('en-IN')}
-            <span className="product-modal-unit"> per unit</span>
+            <span className="product-modal-unit"> per unit · ex GST</span>
           </p>
 
           {product.moq && (
@@ -141,11 +158,24 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
             </div>
           )}
 
+          {action ? (
+            <div className="product-modal-actions">
+              <button
+                className="btn-add-pack"
+                onClick={() => {
+                  action.onClick()
+                  onClose()
+                }}
+              >
+                {action.label}
+              </button>
+            </div>
+          ) : (
           <div className="product-modal-actions">
             <div className="qty-selector">
               <button
                 className="qty-btn"
-                onClick={() => setQty(Math.max(1, qty - 1))}
+                onClick={() => setQty(Math.max(minQty, qty - 1))}
               >
                 −
               </button>
@@ -153,8 +183,10 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                 type="number"
                 className="qty-input"
                 value={qty}
-                min={1}
-                onChange={(e) => setQty(Math.max(1, parseInt(e.target.value) || 1))}
+                min={minQty}
+                name="quantity"
+                aria-label="Quantity"
+                onChange={(e) => setQty(Math.max(minQty, parseInt(e.target.value) || 1))}
               />
               <button className="qty-btn" onClick={() => setQty(qty + 1)}>
                 +
@@ -164,6 +196,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
               Add to Pack
             </button>
           </div>
+          )}
         </div>
       </div>
     </div>

@@ -6,14 +6,20 @@ import { AttributionTracker } from '@/components/AttributionTracker'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://themintbox.in'),
-  title: 'MintBox  -  Premium Corporate Gifting',
+  title: 'MintBox | Premium Corporate Gifting in India',
   description:
     'Curated corporate gifting packs for every occasion. Discover premium gifts, build your pack, and request custom pricing.',
+  // './' resolves to each page's own URL, so every route gets a self-referencing canonical
+  // unless it sets its own. The social image comes from opengraph-image.jpg in this folder.
+  alternates: { canonical: './' },
   openGraph: {
-    title: 'MintBox  -  Premium Corporate Gifting',
+    title: 'MintBox | Premium Corporate Gifting in India',
     description: 'Curated corporate gifting catalog with premium products.',
     siteName: 'MintBox',
+    type: 'website',
+    locale: 'en_IN',
   },
+  twitter: { card: 'summary_large_image' },
 }
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
@@ -30,6 +36,14 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
               gtag('js', new Date());
               gtag('config', 'G-9EH5D2P9LL');
               gtag('config', 'AW-18208220528');
+              gtag('config', 'AW-18492677189');
+              // Every tel: link on the site counts as a phone_click (GA4) and an Ads conversion
+              document.addEventListener('click', function (e) {
+                var a = e.target && e.target.closest && e.target.closest('a[href^="tel:"]');
+                if (!a) return;
+                gtag('event', 'phone_click', { link_url: a.getAttribute('href'), page_path: location.pathname });
+                gtag('event', 'conversion', { send_to: 'AW-18492677189/qYbsCIrk248dEMW4__FE' });
+              }, true);
             `,
           }}
         />

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Sidebar, { DIWALI_PARENT_SLUG } from './Sidebar'
 import ProductGrid from './ProductGrid'
 import CartPanel from '../cart/CartPanel'
@@ -51,7 +51,17 @@ export default function CatalogClient({ categories, products }: CatalogClientPro
   // activeCat tracks which category section is currently in view (scroll-spy).
   // The sidebar uses it for highlight only - it does NOT filter the grid.
   const [activeCat, setActiveCat] = useState<string | null>(null)
-  const [maxPrice, setMaxPrice] = useState(10000)
+  // Slider ceiling used to hardcode 10000, which silently hid any product
+  // priced above it with no way to raise the slider. Derive it from the
+  // actual catalog instead, rounded up to the nearest 1000, so it never
+  // clips a real price again.
+  const priceCeiling = useMemo(() => {
+    const highest = products.reduce((max, p) => Math.max(max, p.price ?? 0), 0)
+    return Math.max(10000, Math.ceil(highest / 1000) * 1000)
+  }, [products])
+  const priceStep = 100
+  const [minPrice, setMinPrice] = useState(0)
+  const [maxPrice, setMaxPrice] = useState(priceCeiling)
   const [activeProduct, setActiveProduct] = useState<Product | null>(null)
   const [leadOpen, setLeadOpen] = useState(false)
   // Mobile-only: cart drawer toggle. Desktop renders the cart as a sticky side
@@ -114,7 +124,7 @@ export default function CatalogClient({ categories, products }: CatalogClientPro
         <Sidebar categories={categories} activeCat={activeCat} />
 
         <main className="main-content">
-          {/* SEO/a11y page heading. Visually hidden — the catalog UI leads
+          {/* SEO/a11y page heading. Visually hidden - the catalog UI leads
               with the filter/category strip, so a visible h1 would disrupt
               the dense layout, but the page still needs a single h1. */}
           <h1
@@ -170,18 +180,39 @@ export default function CatalogClient({ categories, products }: CatalogClientPro
               )}
             </div>
             <div className="price-filter">
-              <label className="price-label">
-                Max Price: <strong>₹{maxPrice.toLocaleString('en-IN')}</strong>
-              </label>
-              <input
-                type="range"
-                min={100}
-                max={10000}
-                step={100}
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="price-slider"
-              />
+              <div className="price-label">
+                Price: <strong>₹{minPrice.toLocaleString('en-IN')}</strong> – <strong>₹{maxPrice.toLocaleString('en-IN')}{maxPrice >= priceCeiling ? '+' : ''}</strong>
+              </div>
+              <div className="price-range-track">
+                <div className="price-range-rail" />
+                <div
+                  className="price-range-fill"
+                  style={{
+                    left: `${(minPrice / priceCeiling) * 100}%`,
+                    right: `${100 - (maxPrice / priceCeiling) * 100}%`,
+                  }}
+                />
+                <input
+                  type="range"
+                  min={0}
+                  max={priceCeiling}
+                  step={priceStep}
+                  value={minPrice}
+                  aria-label="Minimum price"
+                  onChange={(e) => setMinPrice(Math.min(Number(e.target.value), maxPrice - priceStep))}
+                  className="price-slider price-slider-min"
+                />
+                <input
+                  type="range"
+                  min={0}
+                  max={priceCeiling}
+                  step={priceStep}
+                  value={maxPrice}
+                  aria-label="Maximum price"
+                  onChange={(e) => setMaxPrice(Math.max(Number(e.target.value), minPrice + priceStep))}
+                  className="price-slider price-slider-max"
+                />
+              </div>
             </div>
           </div>
 
@@ -189,6 +220,7 @@ export default function CatalogClient({ categories, products }: CatalogClientPro
             products={products}
             categories={categories}
             search={search}
+            minPrice={minPrice}
             maxPrice={maxPrice}
             onProductClick={setActiveProduct}
           />

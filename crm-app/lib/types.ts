@@ -1,4 +1,4 @@
-export type Stage = 'new' | 'qualified' | 'quoted' | 'negotiation' | 'won' | 'lost'
+export type Stage = 'new' | 'qualified' | 'sample' | 'quoted' | 'negotiation' | 'won' | 'lost'
 export type Bucket = 'waiting_on_you' | 'deadline_at_risk' | 'quoted_gone_quiet' | 'open_no_next_action' | 'dormant'
 export type LeadSource = 'referral' | 'organic' | 'inorganic'
 export type ContactChannel = 'contact_form' | 'call' | 'whatsapp' | 'email' | 'walk_in' | 'referral' | 'other'
@@ -28,6 +28,7 @@ export interface WhatsappSession {
   status: 'never_connected' | 'needs_qr' | 'connecting' | 'connected' | 'disconnected' | 'logged_out'
   qrMedia?: PayloadMedia | string | number | null
   qrGeneratedAt?: string | null
+  qrRequestedAt?: string | null
   lastHeartbeatAt?: string | null
   lastConnectionEventAt?: string | null
   lastError?: string | null
@@ -44,6 +45,16 @@ export interface Message {
   preview?: string | null
   media?: (PayloadMedia | string | number)[] | null
   providerId?: string | null
+  mailbox?: string | null
+  threadId?: string | null
+  subject?: string | null
+  fromEmail?: string | null
+  toEmails?: string | null
+  ccEmails?: string | null
+  trackingToken?: string | null
+  openedAt?: string | null
+  lastOpenedAt?: string | null
+  openCount?: number | null
   sentAt: string
   createdAt: string
   updatedAt: string
@@ -99,6 +110,16 @@ export interface Deal {
   updatedAt: string
 }
 
+export interface Task {
+  id: string | number
+  label: string
+  done?: boolean | null
+  dueDate?: string | null
+  doneAt?: string | null
+  createdAt: string
+  updatedAt: string
+}
+
 export interface ScoredDeal extends Deal {
   bucket: Bucket
   sortValue: number
@@ -109,4 +130,18 @@ export interface PaginatedResponse<T> {
   totalDocs: number
   hasNextPage: boolean
   nextPage?: number | null
+}
+
+export interface GmailSyncAccount {
+  id?: string
+  mailbox: string
+  connectedAt?: string | null
+  lastSyncAt?: string | null
+  lastSuccessAt?: string | null
+  lastError?: string | null
+  totalSynced?: number | null
+}
+
+export interface GmailSyncState {
+  accounts?: GmailSyncAccount[] | null
 }
