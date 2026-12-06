@@ -29,26 +29,25 @@ const TOC = [
   ['method', 'How we picked'],
 ] as const
 
-function HeroArt() {
+function LogoMark({ v, sizes }: { v: (typeof VENDORS)[number]; sizes: string }) {
+  if (!v.logo) return <span className="cgb-logo-name">{v.name}</span>
+  return <Image src={v.logo.src} alt={`${v.name} logo`} width={v.logo.width} height={v.logo.height} sizes={sizes} className={`cgb-logo-img${v.logo.width / v.logo.height < 1.8 ? ' cgb-logo-img--sq' : ''}`} />
+}
+
+function HeroLogos({ dim }: { dim: (v: (typeof VENDORS)[number]) => boolean }) {
   return (
-    <svg viewBox="0 0 400 400" aria-hidden="true" className="cgb-hero-art">
-      <defs>
-        <linearGradient id="cgbG1" x1="0" x2="1"><stop offset="0" stopColor="#2a6b56" /><stop offset="1" stopColor="#174235" /></linearGradient>
-        <linearGradient id="cgbG2" x1="0" x2="1"><stop offset="0" stopColor="#d8b850" /><stop offset="1" stopColor="#9c7c20" /></linearGradient>
-      </defs>
-      <ellipse cx="200" cy="360" rx="150" ry="18" fill="#0c2a21" opacity=".55" />
-      <rect x="70" y="210" width="260" height="150" rx="6" fill="url(#cgbG1)" />
-      <rect x="60" y="190" width="280" height="34" rx="5" fill="#2f7a62" />
-      <rect x="186" y="190" width="28" height="170" fill="url(#cgbG2)" />
-      <rect x="120" y="120" width="160" height="78" rx="5" fill="#F5F0E6" />
-      <rect x="112" y="108" width="176" height="22" rx="4" fill="#fffaf0" />
-      <rect x="190" y="108" width="20" height="90" fill="url(#cgbG2)" />
-      <path d="M200 106 C160 60 120 80 150 104 C165 116 190 110 200 106Z" fill="url(#cgbG2)" />
-      <path d="M200 106 C240 60 280 80 250 104 C235 116 210 110 200 106Z" fill="url(#cgbG2)" />
-      <circle cx="200" cy="106" r="10" fill="#e3c768" />
-      <text x="200" y="168" textAnchor="middle" fontFamily="'Libre Baskerville', serif" fontSize="28" fontWeight="700" fill="#1B4D3E">2027</text>
-      <g fill="#B8972E" opacity=".45"><circle cx="90" cy="70" r="3" /><circle cx="330" cy="140" r="4" /><circle cx="60" cy="160" r="2.5" /><circle cx="350" cy="60" r="3" /><circle cx="300" cy="40" r="2" /></g>
-    </svg>
+    <nav className="cgb-logowall" aria-label="Jump to a company">
+      <ol>
+        {VENDORS.map(v => (
+          <li key={v.id} className={[v.mintbox && 'cgb-logowall-mint', dim(v) && 'cgb-dim'].filter(Boolean).join(' ') || undefined}>
+            <a href={`#${v.id}`}>
+              <span className="cgb-logowall-rank" aria-hidden="true">{v.rank}</span>
+              <LogoMark v={v} sizes="(max-width: 860px) 30vw, 140px" />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   )
 }
 
@@ -256,7 +255,7 @@ export default function BangaloreGiftingCompaniesClient() {
             <NeedsPicker selected={selected} toggle={toggle} />
           </div>
           <div className="cp-hero-visual cgb-hero-visual">
-            <HeroArt />
+            <HeroLogos dim={v => selected.size > 0 && !isHit(v.needs)} />
           </div>
         </div>
       </section>
@@ -339,7 +338,9 @@ export default function BangaloreGiftingCompaniesClient() {
               <article key={v.id} id={v.id} className={`cgb-co${v.mintbox ? ' cgb-co--mint' : ''}${state}`}>
                 <div className="cgb-rank" aria-hidden="true">{v.rank}</div>
                 <div>
-                  <figure className="cgb-ill" role="img" aria-label={v.art.label} dangerouslySetInnerHTML={{ __html: v.art.svg }} />
+                  <figure className={`cgb-logo${v.logo ? '' : ' cgb-logo--text'}`}>
+                    <LogoMark v={v} sizes="(max-width: 640px) 70vw, 220px" />
+                  </figure>
                   <h3><span className="cgb-sr">#{v.rank} </span>{v.name}</h3>
                   <p className="cgb-where">{v.where}</p>
                   <ul className="cgb-tags">{v.needs.map(n => <li key={n}>{NEED_LABEL[n]}</li>)}</ul>

@@ -16,7 +16,18 @@
 
 /* Hero */
 .cgb-hero-visual { display: flex; align-items: center; justify-content: center; }
-.cgb-hero-art { width: 100%; max-width: 400px; height: auto; display: block; }
+.cgb-logowall { width: 100%; max-width: 420px; }
+.cgb-logowall ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cgb-logowall li { transition: opacity .3s cubic-bezier(.22, 1, .36, 1), transform .3s cubic-bezier(.22, 1, .36, 1); }
+.cgb-logowall a { position: relative; display: flex; align-items: center; justify-content: center; height: 84px; padding: 10px 18px 10px 30px; border-radius: 10px; background: #fff; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.45); text-decoration: none; transition: transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s; }
+.cgb-logowall a:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.5); }
+.cgb-logowall a:active { transform: scale(.98); }
+.cgb-logowall-rank { position: absolute; left: 10px; top: 8px; font-family: 'Libre Baskerville', serif; font-size: 13px; color: #8a6d1c; font-variant-numeric: tabular-nums; }
+.cgb-logowall .cgb-logo-img { max-width: 100%; max-height: 46px; width: auto; height: auto; object-fit: contain; }
+.cgb-logowall .cgb-logo-img--sq { max-height: 62px; }
+.cgb-logowall .cgb-logo-name { font-size: 15px; line-height: 1.2; }
+.cgb-logowall-mint a { box-shadow: 0 0 0 2px var(--gold, #B8972E), 0 6px 18px -8px rgba(0, 0, 0, 0.45); }
+.cgb-logowall li.cgb-dim { opacity: .28; transform: scale(.97); }
 .cgb-byline { display: flex; gap: 12px; align-items: center; margin: 22px 0 0; font-size: 14px; color: rgba(245, 240, 230, 0.7); line-height: 1.5; }
 .cgb-byline a { color: var(--cream, #f2f2f2); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .cgb-avatar { border-radius: 50%; object-fit: cover; flex: none; background: var(--gold, #B8972E); }
@@ -54,7 +65,7 @@
 .cgb-uses strong, .cgb-also strong { display: block; font-family: 'Libre Baskerville', serif; font-size: 19px; font-weight: 400; color: var(--forest-deep, #122E25); margin-bottom: 8px; }
 
 /* Vendor cards */
-.cgb-co { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; background: var(--cgb-card); border: 1px solid var(--cgb-line); border-radius: 16px; padding: clamp(20px, 3vw, 32px); margin: 0 0 18px; transition: opacity .25s, box-shadow .25s; }
+.cgb-co { scroll-margin-top: 130px; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; background: var(--cgb-card); border: 1px solid var(--cgb-line); border-radius: 16px; padding: clamp(20px, 3vw, 32px); margin: 0 0 18px; transition: opacity .25s, box-shadow .25s; }
 .cgb-co::after { content: ''; display: table; clear: both; }
 .cgb-co.cgb-dim { opacity: .4; }
 .cgb-co.cgb-hit { box-shadow: 0 0 0 2px var(--gold, #B8972E); }
@@ -64,8 +75,11 @@
 .cgb-where { font-size: 14px !important; color: var(--cgb-mute) !important; }
 .cgb-tags { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 6px; }
 .cgb-tags li { font-size: 12px; letter-spacing: .02em; background: var(--cgb-chip); color: var(--forest-deep, #122E25); border-radius: 999px; padding: 4px 11px; }
-.cgb-ill { float: right; width: min(240px, 36%); margin: 0 0 14px 22px; }
-.cgb-ill svg { display: block; width: 100%; height: auto; border-radius: 14px; }
+.cgb-logo { float: right; width: min(220px, 34%); height: 112px; margin: 0 0 14px 24px; padding: 16px 20px; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid var(--cgb-line); border-radius: 12px; }
+.cgb-logo .cgb-logo-img { max-width: 100%; max-height: 64px; width: auto; height: auto; object-fit: contain; }
+.cgb-logo .cgb-logo-img--sq { max-height: 84px; }
+.cgb-logo-name { font-family: 'Libre Baskerville', serif; color: var(--forest-deep, #122E25); text-align: center; }
+.cgb-logo--text .cgb-logo-name { font-size: 20px; line-height: 1.25; }
 .cgb-co-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 
 .cgb-co--mint { background: var(--forest-deep, #122E25); border-color: var(--gold, #B8972E); }
@@ -73,7 +87,7 @@
 .cgb-co--mint p { color: rgba(245, 240, 230, 0.8); }
 .cgb-co--mint .cgb-where { color: rgba(245, 240, 230, 0.55) !important; }
 .cgb-co--mint .cgb-tags li { background: rgba(184, 151, 46, 0.18); color: #f0d37a; }
-.cgb-co--mint .cgb-ill svg rect:first-of-type { fill: #e9e1cc; }
+.cgb-co--mint .cgb-logo { border-color: var(--gold, #B8972E); }
 
 /* Compare table */
 .cgb-table-wrap { overflow-x: auto; border: 1px solid var(--cgb-line); border-radius: 12px; }
@@ -123,7 +137,8 @@
   .cgb-quick-list { columns: 1; }
   .cgb-co { grid-template-columns: 1fr; gap: 4px; }
   .cgb-rank { font-size: 36px; }
-  .cgb-ill { float: none; width: 100%; max-width: 320px; margin: 6px 0 14px; }
+  .cgb-logo { float: none; width: 100%; max-width: 280px; height: 96px; margin: 6px 0 14px; }
+  .cgb-logo .cgb-logo-img { max-height: 60px; }
 
   /* Compare table becomes stacked label/value rows */
   .cgb-table-wrap { border: 0; }
@@ -140,7 +155,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cgb-co, .cgb-chip { transition: none; }
+  .cgb-co, .cgb-chip, .cgb-logowall li, .cgb-logowall a { transition: none; }
 }
 
 /* MintBox card CTAs sit on forest-deep; pin both colours so shared hero styles can't override them. */
