@@ -1,34 +1,18 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import UniqueGiftsClient from '@/components/pages/UniqueGiftsClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Unique Corporate Gift Ideas for Employees & Clients | MintBox',
   description: 'Discover unique corporate gifts that stand out. Personalised, creative, and memorable gifting ideas for Indian businesses. Bulk from 10 units, from MintBox.',
-  alternates: { canonical: 'https://themintbox.in/guides/unique-corporate-gifts' },
-  openGraph: {
-    title: 'Unique Corporate Gift Ideas for Employees & Clients | MintBox',
-    description: 'Discover unique corporate gifts that stand out. Personalised, creative, and memorable gifting ideas for Indian businesses. Bulk from 10 units, from MintBox.',
-    url: 'https://themintbox.in/guides/unique-corporate-gifts',
-    siteName: 'MintBox', locale: 'en_IN', type: 'article',
-  },
-}
-export const dynamic = 'force-dynamic'
+  path: '/guides/unique-corporate-gifts',
+  type: 'article',
+})
+export const revalidate = 3600
 
 export default async function UniqueGiftsPage() {
-  let products: any[] = []
-  let categories: any[] = []
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({ collection: 'products', where: { inStock: { equals: true } }, sort: 'order', limit: 500, depth: 1 }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) { console.error('[unique-corporate-gifts] Payload query failed:', err) }
+  const { products, categories } = await loadStorefront({ limit: 500 }, 'unique-corporate-gifts')
   return <UniqueGiftsClient products={products} categories={categories} />
 }

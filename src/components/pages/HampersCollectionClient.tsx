@@ -114,7 +114,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How far in advance should I order Diwali hampers?',
-    a: 'Order at least 3–4 weeks before Diwali (target: early-to-mid October for a November Diwali). During Diwali, production slots fill up by late October. For 200+ hampers, we recommend placing orders by 10 October at the latest.',
+    a: 'For Diwali 2026 (Sunday, 8 November), confirm by 25 October for guaranteed delivery anywhere in India with logo branding: orders dispatch within 5 working days. For 200+ hampers or fully custom packaging, we recommend placing orders by 10 October.',
   },
   {
     q: 'Can hampers be delivered to individual employee addresses?',
@@ -130,6 +130,7 @@ const RELATED = [
   { href: '/customization/personalized-corporate-gifts', label: 'Personalised' },
   { href: '/collections/employee-welcome-kit', label: 'Welcome Kit' },
   { href: '/diwali-corporate-gifts', label: 'Diwali' },
+  { href: '/guides/diwali-hampers-for-employees-vs-clients', label: 'Diwali: Employees vs Clients' },
 ]
 
 

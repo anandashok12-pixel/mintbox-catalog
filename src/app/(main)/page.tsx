@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import { LandingPage } from '@/components/LandingPage'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
+  title: 'MintBox | Premium Corporate Gifting in India',
   description:
     'MintBox is a Bengaluru corporate gifting partner: curated festive hampers, branded onboarding kits and premium gifts, with transparent bulk pricing.',
-  alternates: { canonical: 'https://themintbox.in' },
-}
+  path: '/',
+})
 
 const organizationSchema = {
   '@context': 'https://schema.org',

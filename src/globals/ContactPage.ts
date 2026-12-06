@@ -1,8 +1,11 @@
 import type { GlobalConfig } from 'payload'
 import { anyone, authenticated } from '../access/authenticated'
+import { pageGlobalChanged } from '../lib/catalogCache'
 
 export const ContactPage: GlobalConfig = {
   slug: 'contact-page',
+  // The page is ISR: refresh it as soon as this content is saved.
+  hooks: { afterChange: [({ doc }) => { pageGlobalChanged('/contact'); return doc }] },
   label: 'Contact Page',
   access: {
     read: anyone,

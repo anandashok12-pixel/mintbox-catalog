@@ -1,53 +1,30 @@
 import type { Metadata } from 'next'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import { notFound } from 'next/navigation'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
 import { isPublished } from '@/lib/publishGate'
 import DiwaliGiftsByBudgetClient from '@/components/pages/DiwaliGiftsByBudgetClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
 const PUBLISH_DATE = '2026-09-27'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: '15 Diwali Gift Ideas for Employees by Budget | MintBox',
-  description:
-    '15 Diwali gift ideas for employees in 3 budget bands, from ₹1,500 to ₹3,000+. Personalisation tips, packaging ideas, MOQs and lead times for bulk orders.',
-  alternates: { canonical: 'https://themintbox.in/guides/diwali-gifts-for-employees-by-budget' },
-  openGraph: {
-    title: '15 Diwali Gift Ideas for Employees by Budget (2026)',
-    description:
-      '15 Diwali gift ideas for employees in 3 budget bands, from ₹1,500 to ₹3,000+. Personalisation tips, packaging ideas, MOQs and lead times for bulk orders.',
-  },
-}
+  description: '15 Diwali gift ideas for employees in 5 budget bands, from under ₹500 to ₹3,500+. Personalisation tips, packaging ideas, MOQs and lead times for bulk orders.',
+  path: '/guides/diwali-gifts-for-employees-by-budget',
+  type: 'article',
+  ogTitle: '15 Diwali Gift Ideas for Employees by Budget (2026)',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function DiwaliGiftsByBudgetPage() {
   if (!isPublished(PUBLISH_DATE)) {
     notFound()
   }
 
-  let products: any[] = []
-  let categories: any[] = []
+  const { products, categories } = await loadStorefront({ limit: 500 }, 'diwali-gifts-for-employees-by-budget')
 
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: { inStock: { equals: true } },
-        sort: 'order',
-        limit: 500,
-        depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[diwali-gifts-for-employees-by-budget] Payload query failed:', err)
-  }
 
   return <DiwaliGiftsByBudgetClient products={products} categories={categories} />
 }

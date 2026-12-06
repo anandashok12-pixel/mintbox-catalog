@@ -1,13 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, authenticated } from '../access/authenticated'
-import { revalidateCatalog } from '../lib/catalogCache'
+import { catalogChanged } from '../lib/catalogCache'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
   hooks: {
-    // /catalog caches its product query (src/app/(main)/catalog/page.tsx).
-    afterChange: [({ doc }) => { revalidateCatalog(); return doc }],
-    afterDelete: [({ doc }) => { revalidateCatalog(); return doc }],
+    // Content pages cache product data under CATALOG_TAG (src/lib/catalogCache.ts).
+    afterChange: [({ doc }) => { catalogChanged(); return doc }],
+    afterDelete: [({ doc }) => { catalogChanged(); return doc }],
     beforeValidate: [
       ({ data }) => {
         if (!data?.slug && data?.name) {

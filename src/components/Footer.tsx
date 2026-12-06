@@ -39,6 +39,7 @@ export function Footer() {
             <li><a href="/guides">All Guides</a></li>
             <li><a href="/guides/diwali-gifts-for-employees">Diwali Gifts for Employees</a></li>
             <li><a href="/guides/corporate-gifting-handbook">Gifting Handbook</a></li>
+            <li><a href="/guides/corporate-gifts-by-occasion">Gifts by Occasion</a></li>
             <li><a href="/bangalore-corporate-gifting">Bangalore Corporate Gifting</a></li>
           </ul>
         </div>

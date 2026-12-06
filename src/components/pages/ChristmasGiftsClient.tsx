@@ -384,6 +384,7 @@ export default function ChristmasGiftsClient({ products, categories }: Props) {
           <div className="cp-related-grid">
             {[
               { label: 'Seasonal', title: 'Diwali Gift Ideas & Planning Guide', href: '/guides/diwali-corporate-gifts' },
+              { label: 'Planning', title: 'Corporate Gifts by Occasion', href: '/guides/corporate-gifts-by-occasion' },
               { label: 'Client Gifts', title: 'Corporate Gifts for Clients', href: '/guides/corporate-gifts-for-clients' },
               { label: 'Christmas', title: 'Secret Santa Gifts for Colleagues', href: '/guides/secret-santa-gifts-for-colleagues' },
               { label: 'New Year', title: 'New Year Corporate Gifts for 2027', href: '/guides/new-year-corporate-gifts' },

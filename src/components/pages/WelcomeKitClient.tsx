@@ -412,6 +412,8 @@ export default function WelcomeKitClient({ products }: { products: Product[] }) 
               { label: 'Collections', title: 'All Corporate Gift Collections', href: '/collections/corporate-gifts' },
               { label: 'Guides', title: 'How to Choose Corporate Gifts', href: '/guides/how-to-choose-corporate-gifts' },
               { label: 'New Hires', title: 'Corporate Gifts for New Employees', href: '/guides/corporate-gifts-for-new-employees' },
+              { label: 'Drinkware', title: 'Personalised Coffee Mugs', href: '/collections/drinkware/personalized-coffee-mugs' },
+              { label: 'Drinkware', title: 'Customised Water Bottles', href: '/collections/drinkware/customized-water-bottles' },
             ].map(link => (
               <a key={link.href} href={link.href} className="cp-related-card">
                 <div className="cp-related-card-label">{link.label}</div>

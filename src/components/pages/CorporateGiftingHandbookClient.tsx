@@ -430,7 +430,7 @@ export default function CorporateGiftingHandbookClient({ products, categories }:
             ))}
           </div>
           <p style={{ color: '#555', lineHeight: 1.7 }}>
-            For large Diwali or year-end campaigns (500+ units), plan 6–8 weeks ahead.
+            For large Diwali or year-end campaigns (500+ units), brief us 4–6 weeks ahead (by 10 October for Diwali 2026).
             For ongoing onboarding batches (25–100 units), our standard 7–10 day turnaround works well.
             Same-day delivery is available in Bangalore for select in-stock products - see{' '}
             <a href="/bangalore-corporate-gifting/same-day-delivery" style={{ color: 'var(--cp-green)', textDecoration: 'underline' }}>same-day delivery</a>.

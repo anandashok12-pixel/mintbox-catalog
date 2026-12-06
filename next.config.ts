@@ -14,6 +14,18 @@ const nextConfig: NextConfig = {
   // reaches the app. If www.themintbox.in 503s at the edge, the `www`
   // domain still needs to be added/assigned to this project in the Vercel
   // dashboard (Project → Domains) for this redirect to take effect.
+  // Full HSTS so browsers skip the http:// hop on repeat visits. Vercel's
+  // default header omits includeSubDomains / preload.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+        ],
+      },
+    ]
+  },
   async redirects() {
     return [
       {
@@ -33,6 +45,10 @@ const nextConfig: NextConfig = {
   images: {
     // AVIF first (smaller), WebP fallback for older browsers.
     formats: ['image/avif', 'image/webp'],
+    // Default list tops out at 2048/3840, which every srcset then offers:
+    // crawlers flagged w=3840 product shots over 1MB. No layout here is
+    // wider than 1920 CSS px, so cap there.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     // Cache optimized variants for 31 days: product images change rarely;
     // when they do, the source URL changes (new blob hash) so cache busts naturally.
     minimumCacheTTL: 2678400,

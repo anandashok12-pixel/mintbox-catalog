@@ -12,6 +12,7 @@ import EATSignal from '@/components/content/EATSignal'
 import LastUpdatedDate from '@/components/content/LastUpdatedDate'
 import MidPageCTA from '@/components/content/MidPageCTA'
 import DiwaliSeeAlso from '@/components/content/DiwaliSeeAlso'
+import { COURIER_LABEL, DISPATCH_LABEL, LAST_WORKING_DAY_LABEL, MOQ, ORDER_BY, TIERS } from '@/components/pages/diwaliHubData'
 
 interface Category {
   id: string
@@ -34,29 +35,15 @@ interface Product {
   category: Category | string
 }
 
-const BUDGET_CARDS = [
-  {
-    label: '₹500–₹800',
-    title: 'Standard Diwali',
-    desc: 'Ceramic mug + sweets box + branded card. Good for large all-staff gifting.',
-    href: '/guides/corporate-gifts-under-1000',
-    featured: false,
-  },
-  {
-    label: '₹800–₹1,500',
-    title: 'Premium Diwali',
-    desc: 'Stainless bottle + dry fruits + sweets + packaging. The sweet spot for 50–200 employees.',
-    href: '/collections/hampers',
-    featured: true,
-  },
-  {
-    label: '₹1,500–₹3,000',
-    title: 'Luxury Diwali',
-    desc: 'Copper bottle or tumbler + premium dry fruits + artisan sweets + rigid gift box. For clients and senior leadership.',
-    href: '/collections/hampers',
-    featured: false,
-  },
-]
+// Same five budget tiers as the /diwali-corporate-gifts hub, so the guide
+// and the shop never quote different bands.
+const BUDGET_CARDS = TIERS.map(t => ({
+  label: t.label,
+  title: t.title,
+  desc: t.desc,
+  href: '/diwali-corporate-gifts#hampers',
+  featured: t.key === 'manager',
+}))
 
 const PLANNING_STEPS = [
   {
@@ -67,39 +54,38 @@ const PLANNING_STEPS = [
   {
     num: '2',
     title: '10 October',
-    desc: 'Best date to place orders of 200+ units. Production slots are filling, and later orders have fewer customisation options.',
+    desc: 'Best date to place orders of 200+ units or fully custom packaging. Production slots are filling, and later orders have fewer customisation options.',
   },
   {
     num: '3',
-    title: 'By 25 October (guaranteed)',
-    desc: 'Final order confirmation for guaranteed pre-Diwali delivery with full logo branding. Includes mockup approval for smaller orders.',
+    title: `By ${ORDER_BY.day} (guaranteed)`,
+    desc: 'Final order confirmation for guaranteed pre-Diwali delivery anywhere in India with full logo branding, including mockup approval.',
   },
   {
     num: '4',
-    title: '10 to 31 October',
-    desc: 'Production window for most orders. Packaging and assembly.',
+    title: '26 to 30 October',
+    desc: `Diwali orders dispatch ${DISPATCH_LABEL} of confirmation, packed and quality-checked in Bengaluru.`,
   },
   {
     num: '5',
-    title: '26 October to 5 November',
-    desc: 'Dispatch and delivery, ahead of Diwali on Sunday 8 November. Bangalore first, then Pan-India.',
+    title: `By ${LAST_WORKING_DAY_LABEL}`,
+    desc: `Delivered before the last working day ahead of Diwali on Sunday 8 November: Bengaluru next day, other cities in ${COURIER_LABEL}.`,
   },
 ]
 
 const GIFT_IDEAS_TABLE = [
-  { gift: 'Sweets + Mug Kit', includes: 'Artisan sweets + ceramic mug + card', price: '₹500–₹800', moq: '10' },
-  { gift: 'Diwali Hamper (standard)', includes: 'Bottle + dry fruits + sweets + box', price: '₹800–₹1,500', moq: '10' },
-  { gift: 'Diwali Hamper (premium)', includes: 'Copper bottle + premium sweets + rigid box', price: '₹1,500–₹2,500', moq: '10' },
-  { gift: 'Eco Diwali Set', includes: 'Bamboo pen + seed notebook + plant kit', price: '₹600–₹1,000', moq: '10' },
-  { gift: 'Drinkware Gift Set', includes: 'Tumbler or insulated bottle + box', price: '₹700–₹1,500', moq: '10' },
-  { gift: 'Luxury Gifting', includes: 'Curated 5-item hamper + premium packaging', price: '₹2,500–₹5,000', moq: '10' },
+  { gift: 'Diya & Sweets Box', includes: 'Diyas or candles + sweets or dry fruits + card', price: 'Under ₹500', moq: String(MOQ) },
+  { gift: 'Diwali Hamper (standard)', includes: 'Bottle or mug + dry fruits + sweets + box', price: '₹500–₹1,000', moq: String(MOQ) },
+  { gift: 'Eco Diwali Set', includes: 'Bamboo bottle or desk set + seed notebook + box', price: '₹500–₹1,000', moq: String(MOQ) },
+  { gift: 'Diwali Hamper (premium)', includes: 'Copper bottle + dry fruits + lamp + rigid box', price: '₹1,000–₹2,000', moq: String(MOQ) },
+  { gift: 'Executive Hamper', includes: 'Copper set or tech accessories + gourmet + rigid box', price: '₹2,000–₹3,500', moq: String(MOQ) },
+  { gift: 'Luxury Gifting', includes: 'Large curated hamper + premium packaging', price: '₹3,500 and above', moq: String(MOQ) },
 ]
-
 
 const FAQS = [
   {
     q: 'When should I order Diwali 2026 corporate gifts?',
-    a: 'Diwali 2026 falls on Sunday, 8 November. Orders confirmed by 25 October are guaranteed to be delivered before Diwali with full logo branding. For 200+ units, order by 10 October to be safe. Orders after 25 October can still be fulfilled from ready stock or pre-made hampers, but customisation is limited. Message us on WhatsApp to confirm what is possible for a late order.',
+    a: `Diwali 2026 falls on Sunday, 8 November. Orders confirmed by ${ORDER_BY.long} are guaranteed to be delivered anywhere in India by ${LAST_WORKING_DAY_LABEL} with full logo branding: they dispatch ${DISPATCH_LABEL}, plus ${COURIER_LABEL} of courier time outside Bengaluru. For 200+ units, order by 10 October to be safe. After ${ORDER_BY.day}, Bengaluru orders can still be fulfilled from ready stock, with limited customisation. Message us on WhatsApp to confirm what is possible for a late order.`,
   },
   {
     q: "What's the most popular Diwali corporate gift?",
@@ -115,11 +101,11 @@ const FAQS = [
   },
   {
     q: 'Do you handle Diwali delivery to multiple cities?',
-    a: 'Yes. Pan-India Diwali delivery is standard. Provide a city-wise breakdown and we coordinate dispatch to arrive before Diwali. Bangalore: 1–2 days; metro cities: 2–4 days; tier-2: 4–7 days. Tracking information is shared via email/WhatsApp.',
+    a: `Yes. Pan-India Diwali delivery is standard. Provide a city-wise breakdown and we dispatch ${DISPATCH_LABEL} of confirmation; courier time is about a day in Bengaluru and ${COURIER_LABEL} to other cities. Tracking is shared on email and WhatsApp.`,
   },
   {
     q: 'Can Diwali hampers be personalised with employee names?',
-    a: 'Yes. Name personalisation on gift boxes, cards, and certain products (notebooks, bottles) is available. Provide names list 2 weeks before delivery. Personalisation adds ₹50–₹100 per hamper and 5–7 days to production.',
+    a: `Yes. Name personalisation on gift boxes, cards, and certain products (notebooks, bottles) is available. Share the names list when you confirm the order (by ${ORDER_BY.day} for Diwali). Personalisation cost is itemised in your quote.`,
   },
 ]
 
@@ -139,7 +125,7 @@ export default function DiwaliCorporateClient({ products, categories }: { produc
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": "Diwali Corporate Gifts 2026: Best Ideas for Every Budget",
-        "description": "Best Diwali corporate gifts for 2026 - hampers, drinkware, sweets kits, and eco sets. Budget ₹500–₹3,000 per head. Order early to avoid delays. Pan-India.",
+        "description": "Best Diwali corporate gifts for 2026 - hampers, drinkware, sweets kits, and eco sets in five budget tiers from under ₹500 to ₹3,500+ per head. Order by 25 October. Pan-India.",
         "url": "https://themintbox.in/guides/diwali-corporate-gifts",
         "datePublished": "2026-05-26T00:00:00+05:30",
         "dateModified": "2026-10-03T00:00:00+05:30",
@@ -167,7 +153,7 @@ export default function DiwaliCorporateClient({ products, categories }: { produc
             </h1>
             <div className="cp-hero-rule" />
             <p className="cp-hero-sub">
-              Curated Diwali hampers, branded drinkware, sweet kits and eco sets at ₹500 to ₹3,000 per head. Order by 25 October.
+              Curated Diwali hampers, branded drinkware, sweet kits and eco sets in five budget tiers, from under ₹500 to ₹3,500+ per head. Confirm by {ORDER_BY.day} for guaranteed delivery.
             </p>
             <div className="cp-hero-ctas">
               <a href="#products" className="cp-hero-cta-primary">Browse Diwali Gifts ↓</a>
@@ -192,7 +178,7 @@ export default function DiwaliCorporateClient({ products, categories }: { produc
         <div className="cp-container">
           <div className="cp-hero-badge-group">
             <span className="cp-hero-badge">✓ Order by 25 Oct 2026</span>
-            <span className="cp-hero-badge">✓ ₹500–₹3,000/head</span>
+            <span className="cp-hero-badge">✓ MOQ {MOQ} units</span>
             <span className="cp-hero-badge">✓ Pan-India delivery</span>
             <span className="cp-hero-badge">✓ GST invoicing</span>
           </div>
@@ -204,7 +190,7 @@ export default function DiwaliCorporateClient({ products, categories }: { produc
         <div className="cp-container--narrow">
           <QuickAnswerBox
             title="Quick Answer"
-            content="Diwali 2026 falls on Sunday, 8 November. Orders confirmed by 25 October are guaranteed to be delivered before Diwali. Corporate Diwali gifts are typically ordered 3–4 weeks in advance. Budget ₹500–₹1,500 for all-staff; ₹1,500–₹3,000 for managers and clients. Popular options: gift hampers, branded drinkware, sweet kits, and eco sets. Bulk discounts available from 10 units."
+            content={`Diwali 2026 falls on Sunday, 8 November. Orders confirmed by ${ORDER_BY.day} are guaranteed to be delivered anywhere in India before Diwali. Budget under ₹500 to ₹1,000 per head for all-staff gifting, ₹1,000–₹2,000 for managers, ₹2,000–₹3,500 for leadership and ₹3,500+ for key clients. Popular options: gift hampers, branded drinkware, sweet kits, and eco sets. Minimum order is ${MOQ} units.`}
           />
           <EATSignal credentials={[
             '500+ Diwali orders fulfilled annually',
@@ -226,11 +212,11 @@ export default function DiwaliCorporateClient({ products, categories }: { produc
               <div className="cp-stat-label">lead time required</div>
             </div>
             <div className="cp-stat-card">
-              <div className="cp-stat-value">₹500<span className="cp-stat-unit">/head</span></div>
-              <div className="cp-stat-label">starting budget</div>
+              <div className="cp-stat-value">5<span className="cp-stat-unit"> tiers</span></div>
+              <div className="cp-stat-label">from under ₹500 to ₹3,500+</div>
             </div>
             <div className="cp-stat-card">
-              <div className="cp-stat-value">25<span className="cp-stat-unit"> units</span></div>
+              <div className="cp-stat-value">{MOQ}<span className="cp-stat-unit"> units</span></div>
               <div className="cp-stat-label">min. order, logo-branded</div>
             </div>
             <div className="cp-stat-card">
@@ -312,7 +298,7 @@ export default function DiwaliCorporateClient({ products, categories }: { produc
         <div className="cp-container">
           <h2 className="cp-section-title">2026 Diwali Gift Ideas at a Glance</h2>
           <p className="cp-section-sub">
-            Prices are per-head at 10+ units with standard branded packaging included.
+            Prices are per head at the {MOQ}-unit minimum, exclusive of GST, with the gift box included.
           </p>
           <div className="cp-table-wrap">
             <table className="cp-table">
@@ -401,7 +387,7 @@ export default function DiwaliCorporateClient({ products, categories }: { produc
               { label: 'Bangalore', title: 'Bulk Corporate Gifting', href: '/bangalore-corporate-gifting/bulk-gifting' },
               { label: 'Personalisation', title: 'Personalised Corporate Gifts', href: '/customization/personalized-corporate-gifts' },
               { label: 'Collections', title: 'All Corporate Gift Collections', href: '/collections/corporate-gifts' },
-              { label: 'Employees', title: 'Diwali Gifts for Employees', href: '/guides/diwali-gifts-for-employees' },
+              { label: 'Diwali Guide', title: 'Diwali Hampers for Employees vs Clients', href: '/guides/diwali-hampers-for-employees-vs-clients' },
             ].map(link => (
               <a key={link.href} href={link.href} className="cp-related-card">
                 <div className="cp-related-card-label">{link.label}</div>

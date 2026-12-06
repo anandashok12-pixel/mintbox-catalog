@@ -2112,3 +2112,15 @@
       #wa-float svg { width: 20px; height: 20px; }
       .mobile-nav a { font-size: 28px; }
     }
+
+/* Navbar at tablet/small-laptop widths: the "Diwali Corporate Gifts" link
+   would otherwise wrap onto three lines. Keep every link on one line and
+   tighten spacing; below 900px the logo doubles as the Home link. */
+.nav-links a { white-space: nowrap; }
+@media (min-width: 769px) and (max-width: 1100px) {
+  .nav-links { gap: 20px; }
+  .nav-links a { font-size: 14px; }
+}
+@media (min-width: 769px) and (max-width: 900px) {
+  .nav-links li:first-child { display: none; }
+}

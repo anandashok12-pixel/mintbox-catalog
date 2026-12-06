@@ -37,19 +37,19 @@ const RECIPIENT_CARDS = [
   {
     icon: '👥',
     bg: 'cp-img-green',
-    title: 'Employees: ₹500–₹1,500',
+    title: 'Employees: ₹500–₹2,000',
     desc: 'Collective warmth, not individual luxury. Considered but not extravagant - something to eat, use or display at home.',
   },
   {
     icon: '🤝',
     bg: 'cp-img-gold',
-    title: 'Regular Clients: ₹1,500–₹2,500',
+    title: 'Regular Clients: ₹2,000–₹3,500',
     desc: 'Presentation quality and personalisation matter more here - the hamper carries your brand into someone else’s office.',
   },
   {
     icon: '⭐',
     bg: 'cp-img-warm',
-    title: 'Key Accounts: ₹2,500–₹5,000',
+    title: 'Key Accounts: ₹3,500 and above',
     desc: 'A relationship investment, not a seasonal gesture. Product sourcing and packaging should reflect the account’s weight.',
   },
   {
@@ -63,23 +63,23 @@ const RECIPIENT_CARDS = [
 const HAMPER_TIERS = [
   {
     label: '₹500–₹1,000',
-    title: 'Budget Tier',
+    title: 'Team Tier',
     desc: 'Premium dry fruit pouch, one box of artisan sweets or chocolates, a festive diya set, branded packaging with a note card.',
-    href: '/guides/corporate-gifts-under-1000',
+    href: '/diwali-corporate-gifts#hampers',
     featured: false,
   },
   {
-    label: '₹1,000–₹2,500',
-    title: 'Mid-Range Tier',
+    label: '₹1,000–₹2,000',
+    title: 'Manager Tier',
     desc: 'Dry fruits & nuts, gourmet snacks or chocolates, a branded tumbler or mug, a candle set, and a personalised card - in a rigid gift box.',
-    href: '/collections/hampers',
+    href: '/diwali-corporate-gifts#hampers',
     featured: true,
   },
   {
-    label: '₹2,500–₹5,000+',
-    title: 'Premium Tier',
+    label: '₹2,000 and above',
+    title: 'Client & Leadership Tier',
     desc: 'Imported chocolates or specialty coffee/tea, branded copper or ceramic drinkware, a home décor or fragrance set, wooden crate packaging.',
-    href: '/collections/hampers',
+    href: '/diwali-corporate-gifts#hampers',
     featured: false,
   },
 ]
@@ -94,7 +94,7 @@ const WHATS_TRENDING = [
 const FAQS = [
   {
     q: 'How much should we budget for Diwali hampers per recipient type?',
-    a: 'Employees: ₹500–₹1,500 per head. Regular clients: ₹1,500–₹2,500. Key accounts and long-term partners: ₹2,500–₹5,000. VIP and leadership gifts are typically bespoke and priced individually.',
+    a: 'Employees: ₹500–₹2,000 per head (under ₹500 for very large teams). Regular clients: ₹2,000–₹3,500. Key accounts and long-term partners: ₹3,500 and above. VIP and leadership gifts are typically bespoke and priced individually.',
   },
   {
     q: 'Should employees and clients receive the same Diwali hamper?',
@@ -106,7 +106,7 @@ const FAQS = [
   },
   {
     q: 'When should we place a bulk Diwali hamper order for 2026?',
-    a: 'Branded hamper orders need at least 3–4 weeks of lead time before Diwali. Orders above 500 units, or those needing fully custom packaging, need 5–6 weeks. Confirm your brief by late September and lock the order by early October.',
+    a: 'Diwali 2026 is Sunday, 8 November. Confirm by 25 October for guaranteed delivery anywhere in India with logo branding: orders dispatch within 5 working days, plus 2 to 3 days of courier time outside Bengaluru. Orders above 500 units, or those needing fully custom packaging, should be briefed by 10 October.',
   },
   {
     q: 'Are Diwali hampers given to employees tax exempt in India?',
@@ -130,10 +130,10 @@ export default function DiwaliHampersRecipientClient({ products, categories }: {
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": "Diwali Hampers for Employees vs Clients vs VIPs",
-        "description": "How to budget Diwali hampers by recipient: employees (₹500–1,500), clients (₹1,500–5,000), and VIPs (bespoke). Three ready-to-brief hamper tiers, lead times and MOQs.",
+        "description": "How to budget Diwali hampers by recipient: employees (₹500–2,000), clients (₹2,000–3,500+), and VIPs (bespoke). Three ready-to-brief hamper tiers, lead times and MOQs.",
         "url": "https://themintbox.in/guides/diwali-hampers-for-employees-vs-clients",
         "datePublished": "2026-09-27T00:00:00+05:30",
-        "dateModified": "2026-09-29T00:00:00+05:30",
+        "dateModified": "2026-10-03T00:00:00+05:30",
         "author": { "@type": "Organization", "name": "MintBox", "url": "https://themintbox.in" },
         "publisher": { "@type": "Organization", "name": "MintBox", "url": "https://themintbox.in" }
       }) }} />
@@ -186,7 +186,7 @@ export default function DiwaliHampersRecipientClient({ products, categories }: {
             <span className="cp-hero-badge">✓ Recipient-matched tiers</span>
             <span className="cp-hero-badge">✓ From 10 units</span>
             <span className="cp-hero-badge">✓ Pan-India delivery</span>
-            <span className="cp-hero-badge">✓ Order by early October</span>
+            <span className="cp-hero-badge">✓ Order by 25 Oct</span>
           </div>
         </div>
       </div>
@@ -196,12 +196,12 @@ export default function DiwaliHampersRecipientClient({ products, categories }: {
         <div className="cp-container--narrow">
           <QuickAnswerBox
             title="Quick Answer"
-            content="Diwali hamper budgets vary by recipient: employees ₹500–₹1,500, regular clients ₹1,500–₹2,500, key accounts ₹2,500–₹5,000, and VIP/leadership gifts are typically bespoke. MintBox hamper tiers start from 10 units, with lead times of 3–4 weeks for standard orders and 5–6 weeks for 500+ units or fully custom packaging."
+            content="Diwali hamper budgets vary by recipient: employees ₹500–₹2,000, regular clients ₹2,000–₹3,500, key accounts ₹3,500 and above, and VIP/leadership gifts are typically bespoke. MintBox hampers start from 10 units. Confirm by 25 October for guaranteed pre-Diwali delivery; brief 500+ unit or fully custom packaging orders by 10 October."
           />
           <EATSignal credentials={[
             'Branded festive hamper orders for companies across India',
             'Recipient-matched tiers - employee, client and VIP',
-            'Transparent bulk pricing from ₹1,500/unit',
+            'Transparent per-unit pricing in five budget tiers',
             'Single point of contact, one delivery infrastructure',
             'Pan-India delivery including tier-2 and tier-3 cities',
           ]} />
@@ -217,16 +217,16 @@ export default function DiwaliHampersRecipientClient({ products, categories }: {
               <div className="cp-stat-label">recipient categories</div>
             </div>
             <div className="cp-stat-card">
-              <div className="cp-stat-value">₹500<span className="cp-stat-unit">–₹5,000+</span></div>
+              <div className="cp-stat-value">₹500<span className="cp-stat-unit">–₹3,500+</span></div>
               <div className="cp-stat-label">budget range by recipient</div>
             </div>
             <div className="cp-stat-card">
-              <div className="cp-stat-value">25<span className="cp-stat-unit"> units</span></div>
+              <div className="cp-stat-value">10<span className="cp-stat-unit"> units</span></div>
               <div className="cp-stat-label">minimum hamper order</div>
             </div>
             <div className="cp-stat-card">
-              <div className="cp-stat-value">3–4<span className="cp-stat-unit"> wks</span></div>
-              <div className="cp-stat-label">standard lead time</div>
+              <div className="cp-stat-value">25 Oct</div>
+              <div className="cp-stat-label">confirm by, for guaranteed delivery</div>
             </div>
           </div>
         </div>
@@ -389,7 +389,7 @@ export default function DiwaliHampersRecipientClient({ products, categories }: {
       </section>
 
       <div className="cp-container--narrow" style={{ padding: '0 24px' }}>
-        <LastUpdatedDate date="2026-09-29" />
+        <LastUpdatedDate date="2026-10-03" />
       </div>
       <Footer />
       <WhatsAppFloat />

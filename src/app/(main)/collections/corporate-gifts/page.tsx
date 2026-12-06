@@ -1,44 +1,22 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import CollectionsHubClient from '@/components/pages/CollectionsHubClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Corporate Gift Collections: Hampers & Curated Sets | MintBox',
-  description:
-    'Browse 200+ corporate gifts - drinkware, stationery, tech gadgets, hampers, eco-friendly gifts and apparel. Filter by category, occasion, and budget.',
-  alternates: { canonical: 'https://themintbox.in/collections/corporate-gifts' },
-  openGraph: {
-    title: 'Corporate Gift Collections - MintBox',
-    description: 'Curated corporate gifting collections for every occasion and budget.',
-  },
-}
+  description: 'Browse 200+ corporate gifts - drinkware, stationery, tech gadgets, hampers, eco-friendly gifts and apparel. Filter by category, occasion, and budget.',
+  path: '/collections/corporate-gifts',
+  ogTitle: 'Corporate Gift Collections - MintBox',
+  ogDescription: 'Curated corporate gifting collections for every occasion and budget.',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function CollectionsHubPage() {
-  let products: any[] = []
-  let categories: any[] = []
+  const { products, categories } = await loadStorefront({ limit: 500 }, 'collections-hub')
 
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: { inStock: { equals: true } },
-        sort: 'order',
-        limit: 500,
-        depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[collections-hub] Payload query failed:', err)
-  }
 
   return <CollectionsHubClient products={products} categories={categories} />
 }

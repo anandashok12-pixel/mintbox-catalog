@@ -1,0 +1,54 @@
+# Nightly encrypted pg_dump of the Neon (Payload) database, kept as a
+# workflow artifact for 90 days. The repo is public, so the dump is
+# gpg-encrypted before upload — artifacts are downloadable by anyone.
+#
+# Restore:
+#   gh run download <run-id> -n db-backup-<date>
+#   gpg -d mintbox-*.dump.gpg > mintbox.dump        # passphrase = BACKUP_PASSPHRASE
+#   pg_restore --no-owner --no-acl -d "$TARGET_URL" mintbox.dump
+name: DB backup
+
+on:
+  schedule:
+    - cron: "30 20 * * *" # 02:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Install pg_dump 17
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17
+
+      - name: Dump and encrypt
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_BACKUP_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$DATABASE_URL" && test -n "$BACKUP_PASSPHRASE"
+          stamp=$(date -u +%Y%m%d-%H%M)
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          /usr/lib/postgresql/17/bin/pg_dump "$DATABASE_URL" \
+            --format=custom --no-owner --no-acl --file=mintbox.dump
+          # Fail loudly on a suspiciously small dump rather than keep a bad backup
+          test "$(stat -c%s mintbox.dump)" -gt 100000
+          /usr/lib/postgresql/17/bin/pg_restore --list mintbox.dump > /dev/null
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" \
+            --symmetric --cipher-algo AES256 \
+            --output "mintbox-$stamp.dump.gpg" mintbox.dump
+          rm mintbox.dump
+          ls -lh mintbox-*.dump.gpg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ env.STAMP }}
+          path: mintbox-*.dump.gpg
+          retention-days: 90
+          compression-level: 0

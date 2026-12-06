@@ -1,39 +1,20 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import EtiquetteGuideClient from '@/components/pages/EtiquetteGuideClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Corporate Gifting Etiquette in India | MintBox Guide',
   description: 'Learn corporate gifting etiquette for India: timing, budgets, personalisation, cultural dos & don\'ts. A practical guide for HR, admin, and procurement teams.',
-  alternates: { canonical: 'https://themintbox.in/guides/corporate-gifting-etiquette' },
-  openGraph: {
-    title: 'Corporate Gifting Etiquette in India | MintBox Guide',
-    description: 'Learn corporate gifting etiquette for India: timing, budgets, personalisation, cultural dos & don\'ts. A practical guide for HR, admin, and procurement teams.',
-    url: 'https://themintbox.in/guides/corporate-gifting-etiquette',
-    siteName: 'MintBox',
-    locale: 'en_IN',
-    type: 'article',
-  },
-}
+  path: '/guides/corporate-gifting-etiquette',
+  type: 'article',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function EtiquetteGuidePage() {
-  let products: any[] = []
-  let categories: any[] = []
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({ collection: 'products', where: { inStock: { equals: true } }, sort: 'order', limit: 500, depth: 1 }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[corporate-gifting-etiquette] Payload query failed:', err)
-  }
+  const { products, categories } = await loadStorefront({ limit: 500 }, 'corporate-gifting-etiquette')
+
   return <EtiquetteGuideClient products={products} categories={categories} />
 }

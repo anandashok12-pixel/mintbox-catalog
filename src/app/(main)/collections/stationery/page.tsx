@@ -1,45 +1,22 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import StationeryCollectionClient from '@/components/pages/StationeryCollectionClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Corporate Stationery Gifts: Notebooks & Pens | MintBox',
-  description:
-    'Branded corporate stationery: notebooks, pens, planners and desk sets. Custom logo printing from 10 units. Ideal for onboarding and client gifts. Bulk pricing.',
-  alternates: { canonical: 'https://themintbox.in/collections/stationery' },
-  openGraph: {
-    title: 'Corporate Stationery Gifts: Notebooks & Pens | MintBox',
-    description:
-      'Branded corporate stationery: notebooks, pens, planners and desk sets. Custom logo printing from 10 units. Ideal for onboarding and client gifts. Bulk pricing.',
-  },
-}
+  description: 'Branded corporate stationery: notebooks, pens, planners and desk sets. Custom logo printing from 10 units. Ideal for onboarding and client gifts. Bulk pricing.',
+  path: '/collections/stationery',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function StationeryPage() {
-  let products: any[] = []
-  let categories: any[] = []
+  const data = await loadStorefront({ limit: 500 }, 'stationery')
+  let products = data.products
+  const { categories } = data
 
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: { inStock: { equals: true } },
-        sort: 'order',
-        limit: 500,
-        depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[stationery] Payload query failed:', err)
-  }
 
   // Filter to category-relevant products only
   const targetCat = categories.find((c: any) => {

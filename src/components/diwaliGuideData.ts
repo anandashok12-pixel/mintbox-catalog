@@ -12,11 +12,11 @@ export const DIWALI_FAQS: FaqItem[] = [
   },
   {
     q: 'When should we order Diwali corporate gifts?',
-    a: 'Place bulk Diwali orders six to eight weeks before Diwali - for Diwali 2026 (early November), that means confirming by mid-September. Earlier means better choice, pricing and lead times.',
+    a: 'Diwali 2026 is Sunday, 8 November. Confirm by 25 October for guaranteed delivery anywhere in India with logo branding; orders of 500+ units or fully custom packaging should be briefed by 10 October.',
   },
   {
     q: 'What is a good budget for Diwali employee gifts?',
-    a: 'Most companies spend ₹500–₹1,500 per employee on Diwali gifts; premium and client gifts run higher.',
+    a: 'Most companies spend ₹500–₹2,000 per employee on Diwali gifts, ₹2,000–₹3,500 for senior staff and ₹3,500+ for key clients.',
   },
   {
     q: 'Can Diwali hampers be customised with our logo?',

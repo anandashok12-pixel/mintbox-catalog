@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { Resend } from 'resend'
 import { isValidPhone } from '@/lib/phone'
+import { buildRawEmail, gmailConfigured, sendRaw } from '@/lib/gmail'
 
 // Vercel's default for hobby is 10s. Payload cold-start + two Resend sends can
 // exceed that and the function returns a non-JSON 504, which the browser
@@ -112,6 +113,62 @@ interface SourceSummary {
 // Email clients need absolute URLs and a PNG (Gmail/Outlook drop WebP).
 const EMAIL_LOGO_URL = 'https://themintbox.in/email/mintbox-logo.png'
 const DIWALI_CATALOGUE_URL = 'https://drive.google.com/file/d/16bB4U9aXXF4XdpbhoEN7HxkufD17k4UH/view?usp=drive_link'
+
+// Gmail scores HTML-only mail from a `noreply@` sender as bulk and was filing
+// lead emails in Spam. Every send carries a plain-text part and a real
+// reply-to address.
+const TEAM_FROM = 'MintBox Leads <leads@themintbox.in>'
+// Team alerts go out through the Gmail API from this connected Workspace
+// mailbox: Google-to-Google mail inside the domain lands in the inbox, where
+// Resend's mail was being filed as Spam. Resend is the fallback.
+const LEAD_ALERT_MAILBOX = process.env.LEAD_ALERT_MAILBOX?.trim().toLowerCase() || 'hello@themintbox.in'
+
+type SendOutcome = { via: 'gmail' | 'resend'; error?: unknown }
+
+async function sendTeamAlert(
+  resend: Resend,
+  opts: { to: string[]; replyTo?: string; subject: string; html: string; text: string },
+): Promise<SendOutcome> {
+  let gmailError: unknown
+  if (gmailConfigured()) {
+    try {
+      const raw = buildRawEmail({ from: LEAD_ALERT_MAILBOX, fromName: 'MintBox Leads', ...opts })
+      await sendRaw(LEAD_ALERT_MAILBOX, raw)
+      return { via: 'gmail' }
+    } catch (err) {
+      gmailError = err
+      console.error(`Gmail lead alert from ${LEAD_ALERT_MAILBOX} failed, falling back to Resend:`, err)
+    }
+  }
+  const { error } = await resend.emails.send({ from: TEAM_FROM, ...opts })
+  if (!error) return { via: 'resend' }
+  return { via: 'resend', error: gmailError ? { resend: error, gmail: String(gmailError) } : error }
+}
+const CUSTOMER_FROM = 'MintBox <hello@themintbox.in>'
+const CUSTOMER_REPLY_TO = 'hello@themintbox.in'
+
+function htmlToText(html: string): string {
+  return html
+    .replace(/<(style|head)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href: string, label: string) => {
+      const text = label.replace(/<[^>]+>/g, '').trim()
+      return text && text !== href ? `${text} (${href})` : href
+    })
+    .replace(/<\/(td|th)>/gi, '  ')
+    .replace(/<(br|\/p|\/tr|\/li|\/h[1-6]|\/div)[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
 
 function emailLogo(width: number): string {
   return `<a href="https://themintbox.in" style="text-decoration:none;"><img src="${EMAIL_LOGO_URL}" width="${width}" height="${Math.round((width * 156) / 440)}" alt="MintBox" style="display:block;margin:0 auto;border:0;outline:none;"></a>`
@@ -374,36 +431,51 @@ export async function POST(req: NextRequest) {
       : ['anand@themintbox.in', 'hello@themintbox.in', 'ashok@themintbox.in']
 
     const resend = getResend()
+    const teamHtml = teamEmailHtml(body, refCode, estimatedTotal, {
+      channel,
+      entryPage: first?.landingPage,
+      referrer: first?.referrer,
+      formPage,
+    })
+    const customerHtml = hasEmail ? customerEmailHtml(body, refCode, estimatedTotal) : ''
     const [teamMailResult, customerMailResult] = await Promise.allSettled([
-      resend.emails.send({
-        from: 'MintBox <noreply@themintbox.in>',
+      sendTeamAlert(resend, {
         to: notifyEmails,
+        // Hitting reply in the team inbox goes straight to the lead.
+        ...(hasEmail ? { replyTo: email } : {}),
         subject: `New Quote Request ${refCode} - ${company}`,
-        html: teamEmailHtml(body, refCode, estimatedTotal, {
-          channel,
-          entryPage: first?.landingPage,
-          referrer: first?.referrer,
-          formPage,
-        }),
+        html: teamHtml,
+        text: htmlToText(teamHtml),
       }),
       hasEmail
         ? resend.emails.send({
-            from: 'MintBox <noreply@themintbox.in>',
+            from: CUSTOMER_FROM,
             to: email,
+            replyTo: CUSTOMER_REPLY_TO,
             subject: `Your MintBox request is confirmed - ${refCode}`,
-            html: customerEmailHtml(body, refCode, estimatedTotal),
+            html: customerHtml,
+            text: htmlToText(customerHtml),
           })
         : Promise.reject(new Error('No email given; confirmation skipped')),
     ])
 
-    const teamEmailSent = teamMailResult.status === 'fulfilled'
-    const confirmationEmailSent = customerMailResult.status === 'fulfilled'
+    // Resend resolves with { error } on API failures (quota, invalid sender,
+    // rate limit) instead of throwing, so a fulfilled promise is not a sent email.
+    const teamEmailSent = teamMailResult.status === 'fulfilled' && !teamMailResult.value.error
+    if (teamEmailSent) console.log(`Team lead alert for ${refCode} sent via ${teamMailResult.value.via}`)
+    const confirmationEmailSent = customerMailResult.status === 'fulfilled' && !customerMailResult.value.error
 
     if (!teamEmailSent) {
-      console.error('Team lead email send failed:', teamMailResult.reason)
+      console.error(
+        `Team lead email send failed for ${refCode}:`,
+        teamMailResult.status === 'fulfilled' ? teamMailResult.value.error : teamMailResult.reason,
+      )
     }
     if (!confirmationEmailSent && hasEmail) {
-      console.error('Customer confirmation email send failed:', customerMailResult.reason)
+      console.error(
+        `Customer confirmation email send failed for ${refCode}:`,
+        customerMailResult.status === 'fulfilled' ? customerMailResult.value.error : customerMailResult.reason,
+      )
     }
 
     return NextResponse.json({

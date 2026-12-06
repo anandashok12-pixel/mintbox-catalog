@@ -113,7 +113,7 @@ const FAQS = [
   },
   {
     q: 'How early should I place a Diwali gifting order in Bangalore?',
-    a: "For Diwali (typically October–November), order by September end for comfortable lead times. Bangalore suppliers get heavily booked in October. For orders of 500+ units, we recommend a 6–8 week lead time. Contact us early - we'll hold stock for confirmed orders.",
+    a: "For Diwali 2026 (Sunday, 8 November), confirm by 25 October for guaranteed delivery with logo branding; after that, Bengaluru orders can still be fulfilled from ready stock. For 500+ units or fully custom packaging, brief us by 10 October. Contact us early - we'll hold stock for confirmed orders.",
   },
 ]
 

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { cache } from 'react'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import DiwaliHubClient from '@/components/pages/DiwaliHubClient'
@@ -11,11 +12,14 @@ import {
   ORDER_BY,
   catalogueLabel,
   diwaliStats,
+  formatPrice,
   formatRange,
   getDiwaliHubFaqs,
   moqFor,
 } from '@/components/pages/diwaliHubData'
 import type { DiwaliProduct } from '@/components/content/DiwaliHamperShowcase'
+import { CATALOG_TAG } from '@/lib/catalogCache'
+import { loadOrFallback } from '@/lib/storefrontData'
 import '../content-pages.css'
 
 const PAGE_URL = 'https://themintbox.in/diwali-corporate-gifts'
@@ -29,13 +33,13 @@ const DIWALI_CATEGORY_SLUGS = ['diwali-gift-boxes', 'diwali-2026-products']
 const OG_PRODUCT_ID = '475'
 const FALLBACK_OG_IMAGE = 'https://tsg7nlowf2bnsaf0.public.blob.vercel-storage.com/diwali-dk16.jpg'
 
-// Render on every request so catalogue edits in Payload land instantly and
-// the build never needs database access.
-export const dynamic = 'force-dynamic'
+// Static with ISR. Catalogue edits land on demand: the Products / Categories /
+// Media hooks revalidate CATALOG_TAG, which this query is cached under.
+export const revalidate = 3600
 
-// Deduped between generateMetadata and the page render.
-const getDiwaliProducts = cache(async () => {
-  try {
+// Shared between generateMetadata and the page render.
+const fetchDiwaliProducts = unstable_cache(
+  async () => {
     const payload = await getPayload({ config: configPromise })
 
     const catsRes = await payload.find({
@@ -57,11 +61,13 @@ const getDiwaliProducts = cache(async () => {
       depth: 1,
     })
     return result.docs as unknown as DiwaliProduct[]
-  } catch (err) {
-    console.error('[diwali-corporate-gifts] Payload query failed:', err)
-    return []
-  }
-})
+  },
+  ['diwali-hub-products'],
+  { tags: [CATALOG_TAG], revalidate: 3600 },
+)
+
+const getDiwaliProducts = () =>
+  loadOrFallback('diwali-corporate-gifts', fetchDiwaliProducts, [] as DiwaliProduct[])
 
 export async function generateMetadata(): Promise<Metadata> {
   const products = await getDiwaliProducts()
@@ -72,33 +78,19 @@ export async function generateMetadata(): Promise<Metadata> {
     FALLBACK_OG_IMAGE
 
   const title = 'Corporate Diwali Gifts 2026: Hampers & Gift Boxes | MintBox'
-  // Falls back to evergreen copy if the catalogue query failed, rather than
-  // publishing "0 hampers" or a stale hard-coded range.
+  // Kept to ~155 characters. Falls back to evergreen copy if the catalogue
+  // query failed, rather than publishing a stale hard-coded range.
   const description = stats.total
-    ? `${stats.hampers} corporate Diwali hampers & gift boxes, ${formatRange(stats.hamperMin, stats.hamperMax)} per unit ex GST, plus ${stats.singles} add-on gifts. Logo branding, MOQ ${MOQ}, GST invoice. Confirm by ${ORDER_BY.day} for pan-India delivery.`
-    : `Corporate Diwali gift hampers and boxes for employees and clients. Logo branding, MOQ ${MOQ}, GST invoice. Confirm by ${ORDER_BY.day} for pan-India delivery before Diwali.`
+    ? `Corporate Diwali hampers and gift boxes from ${formatPrice(stats.hamperMin)} to ${formatPrice(stats.hamperMax)} per unit ex GST. Logo branding, MOQ ${MOQ}, GST invoice. Order by ${ORDER_BY.short} for pan-India delivery.`
+    : `Corporate Diwali gift hampers and boxes for employees and clients. Logo branding, MOQ ${MOQ}, GST invoice. Order by ${ORDER_BY.short} for pan-India delivery.`
 
-  return {
+  return buildMetadata({
     title,
     description,
-    alternates: { canonical: PAGE_URL },
-    openGraph: {
-      title,
-      description,
-      url: PAGE_URL,
-      siteName: 'MintBox',
-      locale: 'en_IN',
-      type: 'website',
-      images: [{ url: ogImage, width: 1254, height: 1254, alt: 'Corporate Diwali gift hamper by MintBox' }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [ogImage],
-    },
+    path: '/diwali-corporate-gifts',
+    image: { url: ogImage, width: 1254, height: 1254, alt: 'Corporate Diwali gift hamper by MintBox' },
     robots: { index: true, follow: true, 'max-image-preview': 'large' },
-  }
+  })
 }
 
 export default async function DiwaliCorporateGiftsPage() {

@@ -384,7 +384,7 @@ export default function WorkAnniversaryClient({ products, categories }: Props) {
               { label: 'Onboarding', title: 'Corporate Gifts for New Employees', href: '/guides/corporate-gifts-for-new-employees' },
               { label: 'Etiquette', title: 'Corporate Gifting Etiquette', href: '/guides/corporate-gifting-etiquette' },
               { label: 'Collections', title: 'All Corporate Gift Collections', href: '/collections/corporate-gifts' },
-              { label: 'New Hires', title: 'Corporate Gifts for New Employees', href: '/guides/corporate-gifts-for-new-employees' },
+              { label: 'Planning', title: 'Corporate Gifts by Occasion', href: '/guides/corporate-gifts-by-occasion' },
             ].map((link) => (
               <a key={link.href} href={link.href} className="cp-related-card">
                 <div className="cp-related-card-label">{link.label}</div>

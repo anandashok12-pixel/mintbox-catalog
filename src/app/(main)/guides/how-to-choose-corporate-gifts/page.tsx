@@ -1,45 +1,21 @@
 import type { Metadata } from 'next'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import HowToChooseClient from '@/components/pages/HowToChooseClient'
 import '../../content-pages.css'
-import { slimProducts } from '@/lib/slimProducts'
+import { loadStorefront } from '@/lib/storefrontData'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'How to Choose Corporate Gifts: 2026 Guide | MintBox',
-  description:
-    'Step-by-step guide to picking the right corporate gifts - by occasion, recipient, budget, and customisation. Avoid common mistakes. 200+ options from MintBox.',
-  alternates: { canonical: 'https://themintbox.in/guides/how-to-choose-corporate-gifts' },
-  openGraph: {
-    title: 'How to Choose Corporate Gifts: 2026 Guide | MintBox',
-    description:
-      'Step-by-step guide to picking the right corporate gifts - by occasion, recipient, budget, and customisation. Avoid common mistakes. 200+ options from MintBox.',
-  },
-}
+  description: 'Step-by-step guide to picking the right corporate gifts - by occasion, recipient, budget, and customisation. Avoid common mistakes. 200+ options from MintBox.',
+  path: '/guides/how-to-choose-corporate-gifts',
+  type: 'article',
+})
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function HowToChoosePage() {
-  let products: any[] = []
-  let categories: any[] = []
+  const { products, categories } = await loadStorefront({ limit: 500 }, 'how-to-choose-corporate-gifts')
 
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const [catsResult, productsResult] = await Promise.all([
-      payload.find({ collection: 'categories', sort: 'order', limit: 100 }),
-      payload.find({
-        collection: 'products',
-        where: { inStock: { equals: true } },
-        sort: 'order',
-        limit: 500,
-        depth: 1,
-      }),
-    ])
-    categories = catsResult.docs
-    products = slimProducts(productsResult.docs)
-  } catch (err) {
-    console.error('[how-to-choose-corporate-gifts] Payload query failed:', err)
-  }
 
   return <HowToChooseClient products={products} categories={categories} />
 }

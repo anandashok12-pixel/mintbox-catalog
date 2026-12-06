@@ -261,9 +261,13 @@ export default function NewEmployeeGiftsClient({ products, categories }: Props) 
                 <span className="cp-related-emoji">💰</span>
                 <span className="cp-related-title">Corporate Gifts Under ₹1,000</span>
               </a>
-              <a href="/guides/what-to-gift-employees" className="cp-related-card">
-                <span className="cp-related-emoji">🎁</span>
-                <span className="cp-related-title">What to Gift Employees</span>
+              <a href="/collections/drinkware/customized-water-bottles" className="cp-related-card">
+                <span className="cp-related-emoji">💧</span>
+                <span className="cp-related-title">Customised Water Bottles for Onboarding Kits</span>
+              </a>
+              <a href="/collections/drinkware/personalized-coffee-mugs" className="cp-related-card">
+                <span className="cp-related-emoji">☕</span>
+                <span className="cp-related-title">Personalised Coffee Mugs</span>
               </a>
             </div>
           </div>

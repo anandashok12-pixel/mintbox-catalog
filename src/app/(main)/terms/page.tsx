@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
+import { buildMetadata } from '@/lib/seo/buildMetadata'
 import { LegalPage } from '@/components/LegalPage'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Terms of Service - MintBox Corporate Gifting Policies',
-  description:
-    'The terms that govern your use of themintbox.in, our quotation process, and any corporate gifting orders you place with MintBox.',
-}
+  description: 'The terms that govern your use of themintbox.in, our quotation process, and any corporate gifting orders you place with MintBox.',
+  path: '/terms',
+})
 
 const LAST_UPDATED = 'May 23, 2026'
 

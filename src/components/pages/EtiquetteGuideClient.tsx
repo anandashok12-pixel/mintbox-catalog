@@ -45,7 +45,7 @@ const BUDGET_TIERS = [
 
 const TIMING_CALENDAR = [
   { month: "August–September", event: "Onam, Early Diwali prep", note: "Order early - October slots fill fast" },
-  { month: "October–November", event: "Diwali (peak season)", note: "Most popular gifting window. Book 6–8 weeks ahead." },
+  { month: "October–November", event: "Diwali (peak season)", note: "Most popular gifting window. For Diwali 2026, confirm by 25 October; brief large or custom orders by 10 October." },
   { month: "December", event: "Christmas & Year-End", note: "Second highest demand. Good for client appreciation." },
   { month: "January–February", event: "Republic Day, Pongal, New Year", note: "Lower demand - good for work anniversaries" },
   { month: "March", event: "Holi", note: "Colourful, festive theme gifts - sweets and hampers" },

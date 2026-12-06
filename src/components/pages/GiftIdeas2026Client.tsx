@@ -61,7 +61,7 @@ const FAQ_ITEMS = [
   { q: "What corporate gifts are trending in India in 2026?", a: "Eco-friendly products (seed kits, bamboo), premium drinkware (copper bottles, insulated tumblers), and home office accessories (wireless chargers, laptop stands) are the top trends. Wellness kits are growing fast as corporate wellbeing programs expand." },
   { q: "What is a good corporate gift for clients in 2026?", a: "For clients, premium hampers (₹2,000–₹5,000) with branded drinkware, artisan sweets, and a personalised note perform best. For high-value clients, engraved copper sets or luxury gift boxes with name personalisation make a lasting impression." },
   { q: "How much should companies spend on corporate gifts in 2026?", a: "For employees, ₹500–₹2,000 is standard. For key clients, ₹2,000–₹5,000. For C-suite gifting, ₹5,000+. Trends show companies are spending 15–20% more in 2026 vs 2024, with a shift toward quality over quantity." },
-  { q: "When should I order 2026 Diwali corporate gifts?", a: "Order by end of September 2026 to ensure production capacity. For large orders (500+ units), August is safer. MintBox maintains dedicated capacity for repeat clients - set up a standing order to guarantee allocation." },
+  { q: "When should I order 2026 Diwali corporate gifts?", a: "Diwali 2026 is Sunday, 8 November. Confirm by 25 October for guaranteed delivery anywhere in India with logo branding. For large orders (500+ units) or fully custom packaging, brief us by 10 October. See the full Diwali collection at themintbox.in/diwali-corporate-gifts." },
 ]
 
 export default function GiftIdeas2026Client({ products, categories }: Props) {

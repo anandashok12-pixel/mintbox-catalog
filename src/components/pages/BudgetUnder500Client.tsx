@@ -127,6 +127,8 @@ const RELATED_LINKS = [
   { label: 'Bulk Gifting', title: 'Bulk Gifting Guide', href: '/bangalore-corporate-gifting/bulk-gifting' },
   { label: 'Personalisation', title: 'Personalised Corporate Gifts', href: '/customization/personalized-corporate-gifts' },
   { label: 'Eco', title: 'Eco-Friendly Gifts', href: '/collections/eco-friendly-gifts' },
+  { label: 'Drinkware', title: 'Personalised Coffee Mugs', href: '/collections/drinkware/personalized-coffee-mugs' },
+  { label: 'Drinkware', title: 'Customised Water Bottles', href: '/collections/drinkware/customized-water-bottles' },
 ]
 
 

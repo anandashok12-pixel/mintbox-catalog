@@ -74,16 +74,16 @@ const EMPLOYEE_LOVES = [
 ]
 
 const BUDGET_CARDS = [
-  { label: 'Under ₹600', title: 'Entry Diwali', desc: 'Sweets + mug or notebook + card.', featured: false, href: '/guides/corporate-gifts-under-500' },
-  { label: '₹600–₹1,200', title: 'Standard Diwali', desc: 'Bottle + dry fruits + sweets + branded packaging.', featured: true, href: '/collections/hampers' },
-  { label: '₹1,200–₹1,800', title: 'Premium Diwali', desc: 'Premium hamper + name personalisation.', featured: false, href: '/collections/hampers' },
-  { label: '₹1,800–₹3,000', title: 'Signature Diwali', desc: 'Larger hamper or desk kit in a rigid gift box.', featured: false, href: '/collections/hampers' },
-  { label: '₹3,000 and above', title: 'Leadership & Key Clients', desc: 'Luxury hamper, tech or experiential gift.', featured: false, href: '/collections/hampers' },
+  { label: 'Under ₹500', title: 'Entry Diwali', desc: 'Diyas, sweets or a small dry-fruit box + card.', featured: false, href: '/diwali-corporate-gifts#hampers' },
+  { label: '₹500–₹1,000', title: 'Standard Diwali', desc: 'Bottle or mug + dry fruits + sweets + branded packaging.', featured: true, href: '/diwali-corporate-gifts#hampers' },
+  { label: '₹1,000–₹2,000', title: 'Premium Diwali', desc: 'Copper or bamboo drinkware hamper + name personalisation.', featured: false, href: '/diwali-corporate-gifts#hampers' },
+  { label: '₹2,000–₹3,500', title: 'Signature Diwali', desc: 'Larger hamper or desk kit in a rigid gift box.', featured: false, href: '/diwali-corporate-gifts#hampers' },
+  { label: '₹3,500 and above', title: 'Leadership & Key Clients', desc: 'Luxury hamper, tech or statement gift box.', featured: false, href: '/diwali-corporate-gifts#hampers' },
 ]
 
 const IDEA_BANDS = [
   {
-    label: 'Under ₹600',
+    label: 'Under ₹500',
     title: 'Small, festive and easy to scale',
     ideas: [
       { icon: '🪔', bg: 'cp-img-gold', title: 'Artisan Diya & Candle Set', desc: 'Festive, universally appropriate, easy to brand at scale.' },
@@ -92,7 +92,7 @@ const IDEA_BANDS = [
     ],
   },
   {
-    label: '₹600–₹1,200',
+    label: '₹500–₹1,000',
     title: 'Practical gifts for the whole team',
     ideas: [
       { icon: '🖊️', bg: 'cp-img-warm', title: 'Branded Desk Essentials', desc: 'A quality pen with a printed notepad - utility meets personalisation.' },
@@ -101,7 +101,7 @@ const IDEA_BANDS = [
     ],
   },
   {
-    label: '₹1,200–₹1,800',
+    label: '₹1,000–₹2,000',
     title: 'Multi-item hampers that feel curated',
     ideas: [
       { icon: '🥜', bg: 'cp-img-warm', title: 'Premium Dry Fruit Hamper', desc: 'The most popular pick in this band - universal and easy to bulk order.' },
@@ -110,7 +110,7 @@ const IDEA_BANDS = [
     ],
   },
   {
-    label: '₹1,800–₹3,000',
+    label: '₹2,000–₹3,500',
     title: 'Signature gifts for managers and milestones',
     ideas: [
       { icon: '📓', bg: 'cp-img-green', title: 'Personalised Desk Kit', desc: 'Branded journal + pen + wireless charger for hybrid teams.' },
@@ -119,7 +119,7 @@ const IDEA_BANDS = [
     ],
   },
   {
-    label: '₹3,000 and above',
+    label: '₹3,500 and above',
     title: 'For leadership and key relationships',
     ideas: [
       { icon: '🎁', bg: 'cp-img-gold', title: 'Luxury Hamper in a Wooden Crate', desc: 'Artisan chocolates and dry fruits - looks exceptional, travels well.' },
@@ -134,7 +134,7 @@ const PLANNING_TIPS = [
     icon: '📅',
     bg: 'cp-img-gold',
     title: 'Order Early',
-    desc: 'Diwali 2026 is Sunday, 8 November. Order by 25 October for guaranteed delivery, and earlier for 100+ gifts. Personalised orders need 2 weeks minimum.',
+    desc: 'Diwali 2026 is Sunday, 8 November. Confirm by 25 October for guaranteed delivery anywhere in India, and earlier for 100+ gifts. For personalised gifts, share the names list when you confirm.',
   },
   {
     icon: '💌',
@@ -160,7 +160,7 @@ const PLANNING_TIPS = [
 const FAQS = [
   {
     q: 'What is a good Diwali gift budget per employee?',
-    a: '₹500–₹1,000 per head is the most common range for Diwali employee gifting. At ₹800 for 100 employees, you spend ₹80,000 - enough for a quality hamper with branded packaging. Companies budget more (₹1,200–₹1,800) for senior employees or tenure milestones.',
+    a: '₹500–₹1,000 per head is the most common range for Diwali employee gifting. At ₹800 for 100 employees, you spend ₹80,000 - enough for a quality hamper with branded packaging. Companies budget more (₹1,000–₹2,000) for managers and ₹2,000–₹3,500 for senior employees or tenure milestones.',
   },
   {
     q: 'How do I choose between a hamper and a single premium item?',
@@ -180,7 +180,7 @@ const FAQS = [
   },
   {
     q: 'What if I have employees in different cities?',
-    a: 'We coordinate multi-city Diwali delivery from one order. Group employees by city, share a spreadsheet, and we dispatch all gifts from a single purchase order with city-wise tracking. All gifts arrive before Diwali subject to ordering by 25 October.',
+    a: 'We coordinate multi-city Diwali delivery from one order. Group employees by city, share a spreadsheet, and we dispatch all gifts from a single purchase order with city-wise tracking. Orders confirmed by 25 October dispatch within 5 working days and arrive before Diwali.',
   },
 ]
 
@@ -200,7 +200,7 @@ export default function DiwaliEmployeesClient({ products, categories }: { produc
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": "Diwali Gifts for Employees 2026: Ideas, Budget & Planning",
-        "description": "Thoughtful Diwali gifts for employees - bulk hampers, personalised sets, and sweet kits from ₹400/head. Plan 3–4 weeks early. GST invoicing. Delivered across India.",
+        "description": "Thoughtful Diwali gifts for employees - bulk hampers, personalised sets, and sweet kits from under ₹500/head. Plan 3–4 weeks early. GST invoicing. Delivered across India.",
         "url": "https://themintbox.in/guides/diwali-gifts-for-employees",
         "datePublished": "2026-05-26T00:00:00+05:30",
         "dateModified": "2026-10-03T00:00:00+05:30",
@@ -228,7 +228,7 @@ export default function DiwaliEmployeesClient({ products, categories }: { produc
             </h1>
             <div className="cp-hero-rule" />
             <p className="cp-hero-sub">
-              Diwali gifts your employees will love, from ₹400 sweet kits to premium hampers, delivered to offices or homes across India.
+              Diwali gifts your employees will love, from under-₹500 sweet kits to premium hampers, delivered to offices or homes across India.
             </p>
             <div className="cp-hero-ctas">
               <a href="#products" className="cp-hero-cta-primary">Browse Employee Gifts ↓</a>
@@ -252,7 +252,7 @@ export default function DiwaliEmployeesClient({ products, categories }: { produc
       <div className="cp-hero-chips">
         <div className="cp-container">
           <div className="cp-hero-badge-group">
-            <span className="cp-hero-badge">✓ From ₹400/head</span>
+            <span className="cp-hero-badge">✓ From under ₹500/head</span>
             <span className="cp-hero-badge">✓ Home delivery option</span>
             <span className="cp-hero-badge">✓ Name personalisation</span>
             <span className="cp-hero-badge">✓ Order by 25 Oct</span>
@@ -265,7 +265,7 @@ export default function DiwaliEmployeesClient({ products, categories }: { produc
         <div className="cp-container--narrow">
           <QuickAnswerBox
             title="Quick Answer"
-            content="Diwali gifts for employees typically cost ₹500–₹1,500 per head. Popular options: sweet hampers, branded drinkware, eco gift sets, and personalised kits. For 100+ employees, bulk pricing drops costs 15–20%. For remote teams, individual home delivery is available. Order by 25 October to guarantee delivery before Diwali (8 November)."
+            content="Diwali gifts for employees typically cost ₹500–₹2,000 per head, with under-₹500 options for very large teams. Popular options: sweet hampers, branded drinkware, eco gift sets, and personalised kits. For 100+ employees, bulk pricing drops costs 15–20%. For remote teams, individual home delivery is available. Order by 25 October to guarantee delivery before Diwali (8 November)."
           />
           <EATSignal credentials={[
             'Employee Diwali gifts for 200+ companies',
@@ -283,11 +283,11 @@ export default function DiwaliEmployeesClient({ products, categories }: { produc
         <div className="cp-container">
           <div className="cp-stats-grid cp-stats-grid--4">
             <div className="cp-stat-card">
-              <div className="cp-stat-value">₹400<span className="cp-stat-unit">/head</span></div>
-              <div className="cp-stat-label">starting price</div>
+              <div className="cp-stat-value">&lt;₹500<span className="cp-stat-unit">/head</span></div>
+              <div className="cp-stat-label">entry tier</div>
             </div>
             <div className="cp-stat-card">
-              <div className="cp-stat-value">25<span className="cp-stat-unit"> units</span></div>
+              <div className="cp-stat-value">10<span className="cp-stat-unit"> units</span></div>
               <div className="cp-stat-label">minimum order quantity</div>
             </div>
             <div className="cp-stat-card">
@@ -473,6 +473,7 @@ export default function DiwaliEmployeesClient({ products, categories }: { produc
           <div className="cp-related-grid">
             {[
               { label: 'Seasonal', title: 'Diwali Corporate Gifts', href: '/guides/diwali-corporate-gifts' },
+              { label: 'Diwali Guide', title: 'Diwali Hampers for Employees vs Clients', href: '/guides/diwali-hampers-for-employees-vs-clients' },
               { label: 'Collections', title: 'Gift Hampers', href: '/collections/hampers' },
               { label: 'Budget Guide', title: 'Corporate Gifts Under ₹1,000', href: '/guides/corporate-gifts-under-1000' },
               { label: 'Bangalore', title: 'Bulk Corporate Gifting', href: '/bangalore-corporate-gifting/bulk-gifting' },
