@@ -48,6 +48,7 @@ const GROUPS: GuideGroup[] = [
       { emoji: '💳', title: 'Diwali Gifts Under ₹1,000', desc: 'The most popular Diwali budget band.', href: '/guides/diwali-gifts-for-employees-under-1000' },
       { emoji: '💎', title: 'Diwali Gifts Under ₹2,000', desc: 'Premium Diwali gifts for managers and long-time staff.', href: '/guides/diwali-gifts-for-employees-under-2000' },
       { emoji: '⚖️', title: 'Employees vs Clients vs VIPs', desc: 'How Diwali hampers should differ by recipient.', href: '/guides/diwali-hampers-for-employees-vs-clients' },
+      { emoji: '🏢', title: 'Top 10 Gifting Companies in Bangalore', desc: 'Who to call for New Year 2027, with order dates.', href: '/guides/corporate-gifting-companies-bangalore' },
     ],
   },
   {
