@@ -33,10 +33,18 @@ const GROUPS: GuideGroup[] = [
     eyebrow: 'Festive Season',
     heading: 'Diwali & Festive Guides',
     guides: [
+      { emoji: '🎄', title: 'Christmas Corporate Gifts', desc: 'Ideas for employees and clients this Christmas.', href: '/guides/christmas-corporate-gifts' },
+      { emoji: '🎅', title: 'Secret Santa Gifts for Colleagues', desc: 'Office Secret Santa picks at every spend limit.', href: '/guides/secret-santa-gifts-for-colleagues' },
+      { emoji: '🎆', title: 'New Year Corporate Gifts', desc: 'Gifts and desk kits to start the year.', href: '/guides/new-year-corporate-gifts' },
       { emoji: '🪔', title: 'Diwali Corporate Gifts', desc: 'Ideas for every budget, for 2026.', href: '/guides/diwali-corporate-gifts' },
       { emoji: '🎁', title: 'Diwali Gifts for Employees', desc: 'Planning Diwali gifting for your whole team.', href: '/guides/diwali-gifts-for-employees' },
+      { emoji: '🤝', title: 'Diwali Gifts for Clients', desc: 'Client hampers that suit the relationship.', href: '/guides/diwali-gifts-for-clients' },
+      { emoji: '🥜', title: 'Diwali Dry Fruit Gift Boxes', desc: 'The classic Diwali box, by size and budget.', href: '/guides/diwali-dry-fruit-gift-boxes' },
+      { emoji: '🔌', title: 'Electronic Diwali Gifts', desc: 'Tech gifts employees actually use.', href: '/guides/electronic-diwali-gifts-for-employees' },
+      { emoji: '💵', title: 'Diwali Gifts Under ₹500', desc: 'Festive picks for large teams.', href: '/guides/diwali-gifts-for-employees-under-500' },
+      { emoji: '💳', title: 'Diwali Gifts Under ₹1,000', desc: 'The most popular Diwali budget band.', href: '/guides/diwali-gifts-for-employees-under-1000' },
+      { emoji: '💎', title: 'Diwali Gifts Under ₹2,000', desc: 'Premium Diwali gifts for managers and long-time staff.', href: '/guides/diwali-gifts-for-employees-under-2000' },
       { emoji: '⚖️', title: 'Employees vs Clients vs VIPs', desc: 'How Diwali hampers should differ by recipient.', href: '/guides/diwali-hampers-for-employees-vs-clients' },
-      { emoji: '🎄', title: 'Christmas Corporate Gifts', desc: 'Ideas for employees and clients this Christmas.', href: '/guides/christmas-corporate-gifts' },
     ],
   },
   {
@@ -61,6 +69,7 @@ const GROUPS: GuideGroup[] = [
       { emoji: '✨', title: 'Corporate Gift Ideas 2026', desc: 'Trending ideas across every category.', href: '/guides/corporate-gift-ideas-2026' },
       { emoji: '🌿', title: 'Sustainable Corporate Gifts', desc: 'Eco-friendly options for conscious brands.', href: '/guides/sustainable-corporate-gifts' },
       { emoji: '⭐', title: 'Unique Corporate Gift Ideas', desc: 'Stand-out picks beyond the usual mugs and pens.', href: '/guides/unique-corporate-gifts' },
+      { emoji: '🔎', title: 'Corporate Gifting Companies Compared', desc: 'An A-to-Z look at gifting companies in India.', href: '/guides/top-corporate-gifting-companies-india' },
     ],
   },
 ]
