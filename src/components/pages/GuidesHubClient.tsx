@@ -77,6 +77,7 @@ const GROUPS: GuideGroup[] = [
     guides: [
       { emoji: '📘', title: 'Corporate Gifting Handbook', desc: 'The complete India guide for 2026.', href: '/guides/corporate-gifting-handbook' },
       { emoji: '🎓', title: 'Corporate Gifting Etiquette', desc: 'Do’s and don’ts for gifting in India.', href: '/guides/corporate-gifting-etiquette' },
+      { emoji: '📊', title: 'Corporate Gifting Report 2026', desc: 'Original data from 362 buyers: budgets, lead times, top gifts.', href: '/corporate-gifting-report-2026' },
       { emoji: '📈', title: 'Gifting Trends 2026', desc: 'What Indian businesses are gifting this year.', href: '/guides/corporate-gifting-trends-2026' },
       { emoji: '✨', title: 'Corporate Gift Ideas 2026', desc: 'Trending ideas across every category.', href: '/guides/corporate-gift-ideas-2026' },
       { emoji: '🌿', title: 'Sustainable Corporate Gifts', desc: 'Eco-friendly options for conscious brands.', href: '/guides/sustainable-corporate-gifts' },

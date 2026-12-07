@@ -1,0 +1,141 @@
+/* Corporate Gifting Report 2026: long-form data report on top of content-pages.css */
+
+.mbr-hero .cp-breadcrumb { margin-bottom: 22px; }
+.mbr-hero .cp-hero-title { max-width: 820px; }
+.mbr .mbr-lede { max-width: 680px; margin-bottom: 26px; color: rgba(245, 240, 230, 0.72); }
+
+.mbr-byline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(245, 240, 230, 0.7);
+}
+.mbr-byline a { color: var(--gold, #B8972E); }
+.mbr-avatar { border-radius: 50%; object-fit: cover; flex: 0 0 auto; border: 2px solid var(--gold, #B8972E); }
+
+.mbr-body { font-size: 17px; line-height: 1.75; color: #2a2a26; }
+.mbr-body > section { scroll-margin-top: 96px; }
+.mbr-body h2 {
+  font-family: 'Libre Baskerville', serif;
+  font-weight: 400;
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.2;
+  color: var(--forest-deep, #122E25);
+  margin: 64px 0 14px;
+}
+.mbr-body p { margin: 0 0 16px; }
+.mbr-body ul, .mbr-body ol { margin: 0 0 18px; padding-left: 22px; }
+.mbr-body li { margin: 6px 0; }
+.mbr-body a { color: var(--forest-green, #1B4D3E); text-decoration: underline; text-underline-offset: 3px; }
+
+.mbr-stats {
+  background: var(--forest-green, #1B4D3E);
+  color: #fff;
+  border-radius: 14px;
+  padding: 30px 32px;
+}
+.mbr-body .mbr-stats h2 { color: #fff; margin: 0 0 12px; font-size: 24px; }
+.mbr-stats ul { margin: 0; }
+.mbr-stats li { margin: 9px 0; }
+.mbr-stats strong { color: #F1DFA6; font-weight: 600; }
+
+.mbr-toc {
+  border: 1px solid #E3DDCF;
+  border-radius: 12px;
+  padding: 20px 26px;
+  margin: 32px 0 0;
+}
+.mbr-toc p { font-weight: 600; margin: 0 0 6px; }
+.mbr-toc ol { margin: 0; }
+
+.mbr-figure { margin: 28px 0; }
+.mbr-figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #E3DDCF;
+  border-radius: 10px;
+  padding: 14px;
+  background: #fff;
+}
+.mbr-figure figcaption { font-size: 14px; color: #6b6a63; margin-top: 8px; line-height: 1.55; }
+.mbr-embed { font-size: 14px; margin-top: 6px; }
+.mbr-embed summary { cursor: pointer; color: var(--forest-green, #1B4D3E); }
+.mbr-embed textarea {
+  width: 100%;
+  height: 90px;
+  margin-top: 8px;
+  padding: 8px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  border: 1px solid #E3DDCF;
+  border-radius: 6px;
+  resize: vertical;
+}
+
+.mbr-table-wrap { overflow-x: auto; margin: 18px 0; }
+.mbr-body table { border-collapse: collapse; width: 100%; font-size: 16px; }
+.mbr-body th, .mbr-body td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #E3DDCF; }
+.mbr-body th { background: #F5F0E6; font-weight: 600; }
+.mbr-body .num { text-align: right; white-space: nowrap; }
+
+.mbr-callout {
+  background: #F5F0E6;
+  border-left: 4px solid var(--gold, #B8972E);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin: 24px 0;
+}
+
+.mbr-faq { margin-top: 64px; }
+.mbr-body .mbr-faq h2 { margin-top: 0; }
+
+.mbr-cite {
+  border: 1px dashed var(--gold, #B8972E);
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+.mbr-cite p:last-child { margin-bottom: 0; }
+
+.mbr-author {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  border-top: 1px solid #E3DDCF;
+  margin-top: 48px;
+  padding-top: 24px;
+}
+.mbr-author p { margin: 0; }
+.mbr-muted { color: #6b6a63; font-size: 15px; margin-top: 4px !important; }
+
+.mbr-cta {
+  background: #F5F0E6;
+  border-radius: 14px;
+  padding: 32px;
+  margin-top: 48px;
+  text-align: center;
+}
+.mbr-body .mbr-cta h2 { margin-top: 0; }
+.mbr-body .mbr-btn {
+  display: inline-block;
+  background: var(--forest-green, #1B4D3E);
+  color: #fff;
+  text-decoration: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-weight: 500;
+  margin: 6px;
+}
+.mbr-body .mbr-btn--alt { background: #fff; color: var(--forest-green, #1B4D3E); border: 1px solid var(--forest-green, #1B4D3E); }
+
+@media (max-width: 768px) {
+  .mbr .cp-section { padding: 48px 0; }
+  .mbr .cp-container--narrow { padding: 0 16px; }
+  .mbr-body { font-size: 16px; }
+  .mbr-stats { padding: 24px 20px; }
+  .mbr-cta { padding: 24px 18px; }
+}
