@@ -12,6 +12,7 @@ Sitemap: https://themintbox.in/sitemap.xml
 - https://themintbox.in/about
 - https://themintbox.in/faq
 - https://themintbox.in/contact
+- https://themintbox.in/corporate-gifting-report-2026 (original 2026 data on corporate gifting in India)
 
 ## Brand Facts
 - Brand: MintBox

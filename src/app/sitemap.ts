@@ -12,6 +12,7 @@ const PAGE_LASTMOD: Record<string, string> = {
   '/bangalore-corporate-gifting/same-day-delivery': '2026-05-26',
   '/bangalore-corporate-gifting/suppliers': '2026-05-26',
   '/contact': '2026-05-26',
+  '/corporate-gifting-report-2026': '2026-12-07',
   '/customization/personalized-corporate-gifts': '2026-05-26',
   '/faq': '2026-05-23',
   '/guides': '2026-12-06',
@@ -281,6 +282,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/guides/secret-santa-gifts-for-colleagues`,
       lastModified,
       changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/corporate-gifting-report-2026`,
+      lastModified: new Date(PAGE_LASTMOD['/corporate-gifting-report-2026']),
+      changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
