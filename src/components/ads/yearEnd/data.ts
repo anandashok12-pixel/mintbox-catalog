@@ -109,12 +109,42 @@ export const BANDS: Band[] = [
 ]
 
 export const COUNTS = [
-  { key: '10-25', label: '10 to 25', low: 10, mid: 18 },
-  { key: '26-50', label: '26 to 50', low: 26, mid: 38 },
-  { key: '51-100', label: '51 to 100', low: 51, mid: 75 },
-  { key: '101-250', label: '101 to 250', low: 101, mid: 175 },
-  { key: '250+', label: '250+', low: 250, mid: 350 },
+  { key: '10-25', label: '10 to 25', low: 10, high: 25, mid: 18 },
+  { key: '26-50', label: '26 to 50', low: 26, high: 50, mid: 38 },
+  { key: '51-100', label: '51 to 100', low: 51, high: 100, mid: 75 },
+  { key: '101-250', label: '101 to 250', low: 101, high: 250, mid: 175 },
+  { key: '250+', label: '250+', low: 250, high: Infinity, mid: 350 },
 ]
+
+/**
+ * Hand-picked gifts per page, in display order: clean product photography,
+ * no baked-in text, no Diwali props. The first three fill the hero box.
+ * Product ids from the CMS; an id that is no longer in stock is skipped.
+ */
+export const FEATURED: Record<PageKey, number[]> = {
+  'new-year': [748, 767, 781, 751, 452, 494, 756, 446],
+  christmas: [769, 756, 751, 748, 775, 452, 445, 781],
+  'corporate-gifts': [781, 446, 748, 452, 366, 767, 445, 775],
+}
+
+/**
+ * Optional photography (see output/lp-image-prompts.md). Leave a slot null to
+ * use the drawn box instead. For the hero, `sleeve` is where the visitor's
+ * company name is written on the photo, in percent of the image.
+ */
+export interface HeroPhoto {
+  src: string
+  sleeve: { top: number; left: number; width: number; height: number }
+}
+export const PHOTOS: {
+  hero: Partial<Record<PageKey, HeroPhoto>>
+  branding: string | null
+  dispatch: string | null
+} = {
+  hero: {},
+  branding: null,
+  dispatch: null,
+}
 
 /** Generic page only: what the gifts are for, mapped to the Leads collection's occasion values. */
 export const OCCASIONS: Array<{ label: string; value: string }> = [
@@ -126,39 +156,11 @@ export const OCCASIONS: Array<{ label: string; value: string }> = [
   { label: 'Annual plan', value: 'other' },
 ]
 
-export const OCCASION_TILES: Array<{ label: string; when: string; occasion: string }> = [
-  { label: 'New Year', when: 'January', occasion: 'New Year' },
-  { label: 'Pongal and Sankranti', when: 'January', occasion: 'Festival' },
-  { label: 'Women’s Day', when: 'March', occasion: 'Appreciation' },
-  { label: 'Holi', when: 'March', occasion: 'Festival' },
-  { label: 'Onboarding kits', when: 'All year', occasion: 'Onboarding' },
-  { label: 'Work anniversaries', when: 'All year', occasion: 'Appreciation' },
-  { label: 'Client thank-yous', when: 'All year', occasion: 'Client gifts' },
-  { label: 'Founders’ day', when: 'Your date', occasion: 'Appreciation' },
-  { label: 'Diwali', when: 'October or November', occasion: 'Festival' },
-  { label: 'Year-end', when: 'December', occasion: 'Client gifts' },
-]
-
-export const MONTHS: Array<[string, string]> = [
-  ['Jan', 'New Year'],
-  ['Feb', ''],
-  ['Mar', 'Women’s Day'],
-  ['Apr', 'New joiners'],
-  ['May', ''],
-  ['Jun', 'Mid-year reviews'],
-  ['Jul', ''],
-  ['Aug', 'Founders’ day'],
-  ['Sep', ''],
-  ['Oct', 'Diwali'],
-  ['Nov', 'Client thank-yous'],
-  ['Dec', 'Year-end'],
-]
-
 export const STEPS: Array<[string, string]> = [
-  ['Tell us count, budget and date', 'Two minutes on the form or one WhatsApp message.'],
-  ['Get options within 24 hours', 'Curated gifts and a clear quote. We reply within 1 hour on business days.'],
-  ['Approve your mockup', 'Digital mockup within 48 hours. Pay 50% and sign off your logo.'],
-  ['We pack and dispatch', 'Bangalore and pan-India. Balance 50% before dispatch.'],
+  ['Quote in 24 hours', 'Options and a written quote for your count and budget.'],
+  ['Mockup in 48 hours', 'Your logo on the sleeve, card or seal, free.'],
+  ['50% to confirm', 'You approve the mockup, we start packing.'],
+  ['Delivered', 'Bangalore and pan-India. Balance before dispatch.'],
 ]
 
 /** Short excerpts of real Google reviews of MintBox. */
@@ -181,8 +183,6 @@ export function faqsFor(season: Season): Array<[string, string]> {
     ['Do you provide a GST invoice?', `Yes. Our GSTIN is ${GSTIN}.`],
     ['Can we see a sample first?', 'Yes. Larger orders get a free sample. For smaller orders, the sample is charged and the amount is taken off your final order. We can also show the hamper on a video call or send detailed photos.'],
     ['Can you deliver to employees’ homes across India?', 'Yes. Share an address list as Excel or CSV.'],
-    ['Can you put our logo on the hamper?', 'Yes, with a free mockup before production.'],
-    ['Can we build a custom hamper for our budget?', 'Yes.'],
     ['What if a gift arrives damaged?', 'We replace it free of charge.'],
   ]
 }
