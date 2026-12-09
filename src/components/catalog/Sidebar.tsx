@@ -1,5 +1,7 @@
 'use client'
 
+import { groupCategoriesForSidebar } from './categoryGroups'
+
 interface Category {
   id: string
   name: string
@@ -14,14 +16,7 @@ interface SidebarProps {
   activeCat: string | null
 }
 
-// Diwali Gifting is a display-only grouping: "Hampers & Boxes" and "Products"
-// are shown nested under it in this sidebar, but there is no parent field in
-// the data model. A self-referencing relationship field was tried and broke
-// schema push against production Postgres (2026-09-26, column never created,
-// took down the whole Payload API) - this hardcoded slug list avoids touching
-// the schema again for what is purely a visual grouping.
-export const DIWALI_PARENT_SLUG = 'diwali-gifting'
-const DIWALI_CHILD_SLUGS = new Set(['diwali-gift-boxes', 'diwali-2026-products'])
+// Display-only groups (New Year, Diwali) are defined in ./categoryGroups.
 
 export default function Sidebar({ categories, activeCat }: SidebarProps) {
   // Sticky navbar is 96px; offset the scroll so the section header lands
@@ -39,9 +34,7 @@ export default function Sidebar({ categories, activeCat }: SidebarProps) {
     window.scrollTo({ top, behavior: 'smooth' })
   }
 
-  const diwaliParent = categories.find((c) => c.slug === DIWALI_PARENT_SLUG)
-  const diwaliChildren = categories.filter((c) => DIWALI_CHILD_SLUGS.has(c.slug))
-  const rest = categories.filter((c) => c.slug !== DIWALI_PARENT_SLUG && !DIWALI_CHILD_SLUGS.has(c.slug))
+  const { groups, rest } = groupCategoriesForSidebar(categories)
 
   return (
     <aside className="sidebar">
@@ -56,13 +49,13 @@ export default function Sidebar({ categories, activeCat }: SidebarProps) {
               <span>All Products</span>
             </button>
           </li>
-          {diwaliParent && diwaliChildren.length > 0 && (
-            <li>
+          {groups.map(({ parent, children }) => (
+            <li key={parent.id}>
               <div className="sidebar-group-label">
-                {diwaliParent.emoji} {diwaliParent.name}
+                {parent.emoji} {parent.name}
               </div>
               <ul className="sidebar-sublist">
-                {diwaliChildren.map((cat) => (
+                {children.map((cat) => (
                   <li key={cat.id}>
                     <button
                       className={`sidebar-item sidebar-item--sub${activeCat === cat.slug ? ' active' : ''}`}
@@ -74,7 +67,7 @@ export default function Sidebar({ categories, activeCat }: SidebarProps) {
                 ))}
               </ul>
             </li>
-          )}
+          ))}
           {rest.map((cat) => (
             <li key={cat.id}>
               <button

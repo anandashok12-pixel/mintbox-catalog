@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import Sidebar, { DIWALI_PARENT_SLUG } from './Sidebar'
+import Sidebar from './Sidebar'
+import { GROUP_PARENT_SLUGS, orderCategoriesForCatalog } from './categoryGroups'
 import ProductGrid from './ProductGrid'
 import CartPanel from '../cart/CartPanel'
 import ProductModal from '../modals/ProductModal'
@@ -46,7 +47,9 @@ interface CatalogClientProps {
   products: Product[]
 }
 
-export default function CatalogClient({ categories, products }: CatalogClientProps) {
+export default function CatalogClient({ categories: rawCategories, products }: CatalogClientProps) {
+  // Seasonal groups (New Year, Diwali) lead the grid, strip and sidebar.
+  const categories = useMemo(() => orderCategoriesForCatalog(rawCategories), [rawCategories])
   const [search, setSearch] = useState('')
   // activeCat tracks which category section is currently in view (scroll-spy).
   // The sidebar uses it for highlight only - it does NOT filter the grid.
@@ -146,7 +149,7 @@ export default function CatalogClient({ categories, products }: CatalogClientPro
               at this breakpoint, so this is the primary way to jump between
               categories on a phone. */}
           <nav className="mobile-cat-strip" aria-label="Category navigation">
-            {categories.filter((cat) => cat.slug !== DIWALI_PARENT_SLUG).map((cat) => (
+            {categories.filter((cat) => !GROUP_PARENT_SLUGS.has(cat.slug)).map((cat) => (
               <button
                 key={cat.id}
                 type="button"

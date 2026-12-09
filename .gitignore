@@ -58,3 +58,9 @@ scripts/supplier-data/screenshots/
 /calorie-tracker/
 /output/
 /tmp/
+
+# New Year 2027 upload pack: images plus data with team-only cost fields
+# (internal.itemValue etc.). Kept local; see scripts/new-year-2027/upload-hampers.ts.
+/scripts/new-year-2027/images/
+/scripts/new-year-2027/*.json
+/scripts/new-year-2027/*.csv
