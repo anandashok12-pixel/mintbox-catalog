@@ -58,3 +58,6 @@ scripts/supplier-data/screenshots/
 /calorie-tracker/
 /output/
 /tmp/
+
+# New Year 2027 pack images (uploaded to Blob by scripts/new-year-2027/upload-hampers.ts)
+/scripts/new-year-2027/images/
