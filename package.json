@@ -22,7 +22,9 @@
     "backfill-phone-e164": "node --env-file=.env.local --require tsx/cjs scripts/backfill-phone-e164.ts",
     "backfill-crm-from-leads": "node --env-file=.env.local --require tsx/cjs scripts/backfill-crm-from-leads.ts",
     "indexnow-submit-all": "node --env-file=.env.local --require tsx/cjs scripts/indexnow-submit-all.ts",
-    "seo-check": "node --require tsx/cjs scripts/seo-check.ts"
+    "seo-check": "node --require tsx/cjs scripts/seo-check.ts",
+    "new-year-setup-category": "node --env-file=.env.local --require tsx/cjs scripts/new-year-2027/setup-category.ts",
+    "new-year-upload-hampers": "node --env-file=.env.local --require tsx/cjs scripts/new-year-2027/upload-hampers.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",
