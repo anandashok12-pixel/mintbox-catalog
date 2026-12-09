@@ -14,7 +14,8 @@ import '@/components/ads/yearEnd/year-end.css'
 // Products are read from the CMS and the page is regenerated hourly, so
 // prices and stock follow the catalogue without a redeploy.
 
-const HAMPERS_SLUG = 'diwali-gift-boxes' // "Hampers & Boxes"
+// Hamper categories: "Hampers & Boxes" and "New Year Hampers".
+const HAMPER_SLUGS = ['diwali-gift-boxes', 'new-year-gift-hampers']
 const SETS_SLUG = 'executive-sets'
 
 export const revalidate = 3600
@@ -41,7 +42,7 @@ const getGifts = cache(async (): Promise<Gift[]> => {
     const payload = await getPayload({ config: configPromise })
     const cats = await payload.find({
       collection: 'categories',
-      where: { slug: { in: [HAMPERS_SLUG, SETS_SLUG] } },
+      where: { slug: { in: [...HAMPER_SLUGS, SETS_SLUG] } },
       limit: 5,
     })
     const setsId = cats.docs.find(c => c.slug === SETS_SLUG)?.id
